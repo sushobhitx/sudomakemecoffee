@@ -26,6 +26,11 @@ yarn-error.log*
 pnpm-debug.log*
 
 # Data / artifacts (downloaded corpus files are large, never check in)
+/data/database/
+/data/documents/
+/data/emails/
+/data/logs/
+/data/slack/
 /data/downloads/*
 !/data/downloads/.gitkeep
 *.parquet
