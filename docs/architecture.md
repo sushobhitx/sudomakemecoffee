@@ -103,7 +103,7 @@ flowchart LR
 
 * **Supabase Auth:** Employee authentication and department/role metadata.
 
-* **Supabase Postgres:** Employee profiles, investigation threads, messages, source documents, indexed chunks (docs, logs, emails, Slack), embeddings, full-text search vectors, and normalized citation records.
+* **Supabase Postgres:** Users, investigation threads, messages, source documents, indexed chunks (docs, logs, emails, Slack), embeddings, full-text search vectors, and normalized citation records.
 
 * **Enterprise SQLite (`mwi_enterprise.db`):** Read-only operational database containing employee records, creator profiles (Partner, Affiliate, Standard), transactions, MWI Gems/Super-Crown gifts, and creator payouts.
 
@@ -296,7 +296,7 @@ Because MWI's dataset spans sensitive HR, Legal, Finance, Trust & Safety, and In
 
 ## Data Model (Supabase Postgres)
 
-* `profiles`: One row per MWI employee, keyed by Supabase `auth.users.id`, storing `employee_id`, `email`, and `department`.
+* `users`: One row per MWI employee, keyed by Supabase `auth.users.id`, storing `employee_id`, `email`, and `department`.
 
 * `chat_threads`: Investigation thread metadata, owner `user_id`, title, and UTC timestamps.
 
@@ -324,9 +324,9 @@ Because MWI's dataset spans sensitive HR, Legal, Finance, Trust & Safety, and In
 
 ## Schema Management
 
-Supabase Postgres schema changes are managed via SQLAlchemy models (`app/database/models.py`) and Alembic migrations (`backend/alembic/versions/`):
+Supabase Postgres schema changes are managed via SQLAlchemy models (`app/database/models/`) and Alembic migrations (`backend/alembic/versions/`):
 
-1. Update SQLAlchemy models in `app/database/models.py`.
+1. Update the corresponding SQLAlchemy model in `app/database/models/`.
 
 2. Generate migration: `uv run alembic revision --autogenerate -m "<change>"`.
 

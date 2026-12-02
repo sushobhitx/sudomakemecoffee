@@ -15,13 +15,17 @@ uv add --dev pytest ruff
 
 Alembic owns database schema changes for this project. SQLAlchemy models describe the app tables, and Alembic migrations apply those changes to Supabase Postgres.
 
-Initialize Alembic once from `backend/`:
+## SQLAlchemy models
 
-```bash
-uv run alembic init alembic
-```
+Models live in `app/database/models/`, one file per model. The `User` model
+maps to the app's `users` table and mirrors the ID from Supabase `auth.users`. Chat threads
+reference `users`; messages and citations belong to threads, and document
+chunks belong to source documents.
 
-Configure `alembic/env.py` to import the app's SQLAlchemy metadata and read the direct database URL from `app.config.settings`. Use the direct/session Supabase database connection, not the transaction pooler URL, for migrations.
+Alembic is initialized under `backend/alembic/`. Its environment imports
+`Base.metadata` from `app.database` and reads the database URL from
+`app.config.settings`. Use the direct/session Supabase connection, not the
+transaction pooler URL.
 
 Create a migration after changing SQLAlchemy models:
 
@@ -29,26 +33,33 @@ Create a migration after changing SQLAlchemy models:
 uv run alembic revision --autogenerate -m "add document tables"
 ```
 
-Always review the generated migration. Add explicit operations for Supabase/Postgres features that autogenerate cannot reliably infer:
+Review every generated migration. Autogenerate does not reliably include all
+Supabase/Postgres-specific operations, so review the extension, vector and
+full-text indexes, and RLS policies explicitly.
 
-- `create extension if not exists vector`
-- `vector(1536)` columns
-- generated `tsvector` columns
-- HNSW and GIN indexes
-- RLS enablement and policies
-
-Apply migrations:
+Preview the SQL without connecting to or changing the database:
 
 ```bash
+cd backend
+uv run alembic upgrade head --sql
+```
+
+Review the generated SQL, then apply migrations to the database configured in
+`backend/.env`:
+
+```bash
+cd backend
 uv run alembic upgrade head
 ```
+
+The `upgrade head` command changes the database. Verify the configured target
+and review the migration before running it.
 
 ## Run
 
 ```bash
 cd backend
 uv sync
-uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 

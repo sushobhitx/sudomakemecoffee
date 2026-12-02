@@ -24,7 +24,7 @@
 ## Phase 2 — Supabase, schema, and authentication
 
 - [ ] Create/configure the Supabase project for local development and deployment.
-- [ ] Define SQLAlchemy models for profiles, chat threads, messages, source documents, chunks, and citations.
+- [x] Define SQLAlchemy models for users, chat threads, messages, source documents, chunks, and citations.
 - [ ] Initialize Alembic and add reviewed migrations for tables, `pgvector`, full-text indexes, and RLS policies.
 - [ ] Implement email-based Supabase authentication and backend JWT verification.
 - [ ] Enforce department-based access controls for users and retrieved evidence.
