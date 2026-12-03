@@ -14,7 +14,7 @@ dependencies = [
     "pydantic==2.14.4",
     "pydantic-ai==2.74.0",
     "pydantic-settings==2.16.3",
-    "sqlalchemy==2.1.9",
+    "sqlalchemy[asyncio]==2.1.9",
     "structlog==26.1.0",
     "supabase==2.34.1",
     "tiktoken==0.14.0",

@@ -358,6 +358,22 @@ Grounding is enforced programmatically in `backend/app/grounding/validator.py` b
 
 * `502 Bad Gateway`: Upstream Gemini or Supabase service failure.
 
+## Current Chat API
+
+The chat prototype exposes these authenticated endpoints:
+
+* `GET /chat/threads` lists the signed-in user's threads.
+* `POST /chat/threads` creates a thread.
+* `GET /chat/threads/{thread_id}/messages` loads ordered message history.
+* `GET /chat/search?query=...` searches the signed-in user's saved chat messages.
+* `POST /chat/stream` accepts AI SDK UI messages and streams an assistant reply using the UI message SSE protocol. Regenerating the latest answer replaces that assistant message without duplicating its user prompt.
+
+Thread reads and writes are scoped to the verified Supabase user. Requests for an existing thread owned by another user return `403`; missing threads return `404`. The current streamed answer is an explicitly labeled demo stub, not a grounded investigation result. Retrieval and citation validation must be connected before the assistant is used for operational decisions.
+
+When a signed-in user has no `public.users` profile, thread creation provisions one using the verified Supabase identity. If the identity has no department claim, the profile is marked `unassigned`; this does not grant department-scoped document access.
+
+The workspace UI includes chat history search, grouped conversations, prompt discovery, and account/help panels. File, image, code, and document search remain unavailable until the relevant sources are indexed.
+
 * `500 Internal Server Error`: Unexpected backend failure.
 
 ## Configuration

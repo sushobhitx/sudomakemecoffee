@@ -9,7 +9,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # Supabase & PostgreSQL (validated per-feature when used)
+    # Supabase & PostgreSQL (validated at API startup)
     supabase_url: str | None = None
     supabase_anon_key: str | None = None
     supabase_service_role_key: str | None = None
@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     gemini_embedding_dimensions: int = 1536
 
     # Comma-separated in .env; use `cors_origins` for the parsed list.
-    allowed_origins: str = "http://localhost:5173"
+    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     mwi_sqlite_path: str = "data/mwi_dataset/database/mwi_enterprise.db"
 
     @computed_field
