@@ -37,4 +37,3 @@ backend/data/mwi_dataset/
 ## 4. Hybrid Retrieval (`app/retrieval/`)
 - **`HybridRetriever` (`app/retrieval/hybrid.py`):** Runs `pgvector` cosine similarity and PostgreSQL `websearch_to_tsquery` FTS in parallel SQL queries with optional `department_acl ? :department` filtering, fused via Reciprocal Rank Fusion (RRF).
 - **`ReadOnlySQLiteReader` (`app/retrieval/sqlite_reader.py`):** Provides parameterized, read-only (`?mode=ro`) SQLite lookups across all 11 allowlisted tables with `[SQL: table:pk]` citations.
-

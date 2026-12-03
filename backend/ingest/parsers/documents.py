@@ -17,9 +17,7 @@ logger = structlog.get_logger(__name__)
 
 DOCLING_EXTENSIONS: frozenset[str] = frozenset({".pdf", ".docx", ".html", ".htm"})
 MARKDOWN_TEXT_EXTENSIONS: frozenset[str] = frozenset({".md", ".markdown", ".txt"})
-SUPPORTED_DOC_EXTENSIONS: frozenset[str] = (
-    DOCLING_EXTENSIONS | MARKDOWN_TEXT_EXTENSIONS
-)
+SUPPORTED_DOC_EXTENSIONS: frozenset[str] = DOCLING_EXTENSIONS | MARKDOWN_TEXT_EXTENSIONS
 
 _DOCLING_ALLOWED_FORMATS = [
     InputFormat.PDF,
@@ -120,7 +118,11 @@ def discover_documents(
                 continue
 
             source_ref = resolve_source_ref(path, data_dir)
-            if source_ref_filter and source_ref != source_ref_filter and path.name != source_ref_filter:
+            if (
+                source_ref_filter
+                and source_ref != source_ref_filter
+                and path.name != source_ref_filter
+            ):
                 continue
             if source_ref in seen_refs:
                 continue
@@ -175,9 +177,7 @@ def convert_document(
     except ConversionError:
         raise
     except Exception as exc:
-        raise ConversionError(
-            f"Failed converting {item.source_ref}: {exc}"
-        ) from exc
+        raise ConversionError(f"Failed converting {item.source_ref}: {exc}") from exc
 
     out_path = processed_markdown_path(item, processed_dir)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -199,4 +199,3 @@ def convert_document(
         markdown_text=markdown_text,
         markdown_path=out_path,
     )
-

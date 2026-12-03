@@ -93,7 +93,9 @@ def test_convert_pdf_via_docling_converter_mock(tmp_path: Path) -> None:
         source_ref="monetization.pdf",
         display_name="monetization.pdf",
     )
-    converted = convert_document(item, processed_dir=processed_dir, converter=mock_converter)
+    converted = convert_document(
+        item, processed_dir=processed_dir, converter=mock_converter
+    )
     assert "Monetization" in converted.markdown_text
     assert "Gems are prepaid in INR." in converted.markdown_text
     mock_converter.convert.assert_called_once_with(pdf_path)

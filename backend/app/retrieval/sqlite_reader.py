@@ -109,7 +109,9 @@ class ReadOnlySQLiteReader:
             params: list[Any] = []
             for col, val in (filters or {}).items():
                 if col not in valid_cols:
-                    raise SQLiteQueryError(f"Invalid column '{col}' for table '{table}'")
+                    raise SQLiteQueryError(
+                        f"Invalid column '{col}' for table '{table}'"
+                    )
                 clauses.append(f"{col} = ?")
                 params.append(val)
 
@@ -145,4 +147,3 @@ class ReadOnlySQLiteReader:
         with self._connect() as conn:
             rows = conn.execute(bounded_sql, (*params, max_rows)).fetchall()
         return [dict(r) for r in rows]
-

@@ -109,7 +109,7 @@ flowchart LR
 
 ## System Boundaries
 
-* **Frontend:** Responsible for user interaction, local UI state, rendering cited evidence snippets, and sending authenticated requests to FastAPI. It never holds service-role credentials, accesses `mwi_enterprise.db` directly, runs retrieval logic, or calls OpenAI.
+* **Frontend:** Responsible for user interaction, local UI state, rendering cited evidence snippets, and sending authenticated requests to FastAPI. It never holds service-role credentials, accesses `mwi_enterprise.db` directly, runs retrieval logic, or calls Gemini.
 
 * **Backend:** Responsible for request authorization, department-level Role-Based Access Control (RBAC), hybrid retrieval, read-only SQLite execution, prompt construction, LLM execution, citation/fact validation, streaming responses, and durable persistence. It is the sole owner of privileged credentials and read-only database mounts.
 
@@ -356,7 +356,7 @@ Grounding is enforced programmatically in `backend/app/grounding/validator.py` b
 
 * `422 Unprocessable Entity`: Invalid request payload or malformed query parameters.
 
-* `502 Bad Gateway`: Upstream OpenAI or Supabase service failure.
+* `502 Bad Gateway`: Upstream Gemini or Supabase service failure.
 
 * `500 Internal Server Error`: Unexpected backend failure.
 

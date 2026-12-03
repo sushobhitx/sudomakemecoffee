@@ -47,10 +47,10 @@ def run_diagnostics(*, verify_gemini_api: bool = True) -> list[CheckResult]:
     try:
         from app.config import settings
     except ValidationError as exc:
-        missing = ", ".join(str(err["loc"][0]) for err in exc.errors() if err.get("loc"))
-        results.append(
-            CheckResult(False, "Settings loaded", f"invalid: {missing}")
+        missing = ", ".join(
+            str(err["loc"][0]) for err in exc.errors() if err.get("loc")
         )
+        results.append(CheckResult(False, "Settings loaded", f"invalid: {missing}"))
         return results
 
     results.append(CheckResult(True, "Settings loaded"))
@@ -164,9 +164,7 @@ def run_diagnostics(*, verify_gemini_api: bool = True) -> list[CheckResult]:
                     text("SELECT to_regclass(:name)"),
                     {"name": f"public.{tbl}"},
                 ).scalar_one_or_none()
-                results.append(
-                    CheckResult(exists is not None, f"public.{tbl} exists")
-                )
+                results.append(CheckResult(exists is not None, f"public.{tbl} exists"))
 
             dim_str = conn.execute(
                 text(
@@ -212,16 +210,20 @@ def run_diagnostics(*, verify_gemini_api: bool = True) -> list[CheckResult]:
                 )
             )
 
-            indexes = conn.execute(
-                text(
-                    """
+            indexes = (
+                conn.execute(
+                    text(
+                        """
                     SELECT indexname FROM pg_indexes
                     WHERE schemaname = 'public'
                       AND tablename IN ('source_documents', 'document_chunks')
                     ORDER BY indexname
                     """
+                    )
                 )
-            ).scalars().all()
+                .scalars()
+                .all()
+            )
             expected_idx = {
                 "ix_document_chunks_embedding_hnsw",
                 "ix_document_chunks_search_vector",

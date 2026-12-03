@@ -17,7 +17,9 @@ from ingest.chunking import ChunkRecord
 from ingest.parsers.documents import ConvertedDocument, DocumentDiscoveryItem
 
 
-def _make_converted(tmp_path: Path, name: str = "policy.md", sha: str = "abc123") -> ConvertedDocument:
+def _make_converted(
+    tmp_path: Path, name: str = "policy.md", sha: str = "abc123"
+) -> ConvertedDocument:
     src = tmp_path / name
     src.write_text("# Policy\n\nAll payouts are in INR.\n", encoding="utf-8")
     md_out = tmp_path / "processed" / f"{name}.md"
@@ -36,7 +38,9 @@ def _make_converted(tmp_path: Path, name: str = "policy.md", sha: str = "abc123"
 
 
 def test_cli_rejects_conflicting_flags_and_missing_target(tmp_path: Path) -> None:
-    assert main(["--force", "--skip-existing", "--all", "--data-dir", str(tmp_path)]) == 2
+    assert (
+        main(["--force", "--skip-existing", "--all", "--data-dir", str(tmp_path)]) == 2
+    )
     assert main(["--data-dir", str(tmp_path)]) == 2
 
 
@@ -69,7 +73,13 @@ def test_dry_run_skips_embeddings_and_db_writes(tmp_path: Path) -> None:
 def test_upsert_idempotency_skip_and_replace(tmp_path: Path) -> None:
     converted = _make_converted(tmp_path, sha="sha-v1")
     chunks = [
-        ChunkRecord(0, "policy.md#section-policy", "Policy\nAll payouts are in INR.", 8, {"chunk_index": 0}),
+        ChunkRecord(
+            0,
+            "policy.md#section-policy",
+            "Policy\nAll payouts are in INR.",
+            8,
+            {"chunk_index": 0},
+        ),
     ]
     vectors = [[0.1] * 1536]
 
@@ -116,7 +126,7 @@ def test_upsert_idempotency_skip_and_replace(tmp_path: Path) -> None:
     assert written_skip is False
     session_skip.add.assert_not_called()
 
-    # 3. Replace chunks when SHA-256 changed while preserving department_acl
+    # 3. Replace chunks when the source has no updated ACL metadata
     converted_v2 = _make_converted(tmp_path, sha="sha-v2")
     session_update = MagicMock()
     session_update.execute.return_value.scalar_one_or_none.return_value = existing
@@ -133,6 +143,23 @@ def test_upsert_idempotency_skip_and_replace(tmp_path: Path) -> None:
     assert existing.sha256 == "sha-v2"
     assert existing.department_acl == ["Finance"]
     assert session_update.execute.call_count == 2  # select + delete old chunks
+
+    # 4. Replace the ACL when the source supplies updated membership
+    converted_v3 = _make_converted(tmp_path, sha="sha-v3")
+    session_acl_update = MagicMock()
+    session_acl_update.execute.return_value.scalar_one_or_none.return_value = existing
+    written_acl_update = _upsert_document_and_chunks(
+        session_acl_update,
+        converted_v3,
+        chunks,
+        vectors,
+        skip_existing=False,
+        force=False,
+        max_chunks=None,
+        department_acl=["Legal"],
+    )
+    assert written_acl_update is True
+    assert existing.department_acl == ["Legal"]
 
 
 def test_upsert_refuses_max_chunks_overwrite_on_existing_source(tmp_path: Path) -> None:
@@ -159,4 +186,3 @@ def test_upsert_refuses_max_chunks_overwrite_on_existing_source(tmp_path: Path) 
             force=True,
             max_chunks=1,
         )
-

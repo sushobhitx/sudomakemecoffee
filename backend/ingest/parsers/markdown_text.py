@@ -64,4 +64,3 @@ def parse_markdown_or_text(path: Path) -> tuple[DoclingDocument, str]:
         exported = normalized
 
     return doc, exported + "\n"
-

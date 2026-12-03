@@ -119,12 +119,17 @@ class EmbeddingClient:
             except EmbeddingError:
                 raise
             except Exception as exc:
-                raise EmbeddingError(f"Unexpected Gemini embedding error: {exc}") from exc
+                raise EmbeddingError(
+                    f"Unexpected Gemini embedding error: {exc}"
+                ) from exc
 
             if attempt >= self.max_retries:
                 break
             delay = self.retry_base_delay * (2**attempt)
-            if isinstance(last_exc, genai_errors.ClientError) and getattr(last_exc, "code", None) == 429:
+            if (
+                isinstance(last_exc, genai_errors.ClientError)
+                and getattr(last_exc, "code", None) == 429
+            ):
                 match = _RETRY_DELAY_RE.search(str(last_exc))
                 if match:
                     delay = max(delay, float(match.group(1)) + 2.0)

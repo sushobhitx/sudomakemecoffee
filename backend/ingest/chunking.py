@@ -274,4 +274,3 @@ def validate_chunks(
             raise ChunkValidationError(
                 f"Chunk {expected_idx} metadata is not JSON-serializable: {exc}"
             ) from exc
-

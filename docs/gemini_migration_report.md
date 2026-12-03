@@ -73,4 +73,3 @@
 ## 15. Remaining Blockers
 - Place the MWI enterprise documents under `data/documents/` (or `data/original/`) to run single-document ingestion (`uv run python -m ingest.chunk_and_embed --source-ref <FILE>`) and subsequent FTS/vector search verification.
 - Implement `LOG`, `EMAIL`, `SLACK`, and SQLite ingestion/retrieval modules in subsequent phases.
-

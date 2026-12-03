@@ -13,7 +13,9 @@ def test_mask_host_hides_project_prefix() -> None:
 
 
 def test_check_result_formatting() -> None:
-    assert CheckResult(True, "Settings loaded").format_line() == "[PASS] Settings loaded"
+    assert (
+        CheckResult(True, "Settings loaded").format_line() == "[PASS] Settings loaded"
+    )
     assert (
         CheckResult(False, "Settings loaded", "missing: database_url").format_line()
         == "[FAIL] Settings loaded (missing: database_url)"

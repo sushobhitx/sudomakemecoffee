@@ -61,7 +61,9 @@ def _derive_email_acl(
     return sorted(depts)
 
 
-def parse_emails(data_dir: Path, source_ref_filter: str | None = None) -> list[EmailRecord]:
+def parse_emails(
+    data_dir: Path, source_ref_filter: str | None = None
+) -> list[EmailRecord]:
     """Parse emails/emails.json into normalized EmailRecord items."""
     emails_path = data_dir / "emails" / "emails.json"
     if not emails_path.is_file():
@@ -171,7 +173,11 @@ def chunk_email(
                 source_ref=email.email_id,
                 chunk_text=full_text,
                 token_count=len(full_tokens),
-                metadata={**base_meta, "chunk_index": 0, "token_count": len(full_tokens)},
+                metadata={
+                    **base_meta,
+                    "chunk_index": 0,
+                    "token_count": len(full_tokens),
+                },
             )
         ]
         validate_chunks(records, max_tokens=max_tokens)

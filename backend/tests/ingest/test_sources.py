@@ -16,28 +16,32 @@ def test_parse_and_chunk_emails_with_acl(tmp_path: Path) -> None:
     slack_dir = tmp_path / "slack"
     slack_dir.mkdir()
     (slack_dir / "users.json").write_text(
-        json.dumps([
-            {"user_id": "U-1", "email": "alice@mwi.in", "department": "Finance"},
-            {"user_id": "U-2", "email": "bob@mwi.in", "department": "Engineering"},
-        ]),
+        json.dumps(
+            [
+                {"user_id": "U-1", "email": "alice@mwi.in", "department": "Finance"},
+                {"user_id": "U-2", "email": "bob@mwi.in", "department": "Engineering"},
+            ]
+        ),
         encoding="utf-8",
     )
     emails_dir = tmp_path / "emails"
     emails_dir.mkdir()
     (emails_dir / "emails.json").write_text(
-        json.dumps([
-            {
-                "email_id": "EM-0001",
-                "thread_id": "THR-0001",
-                "timestamp_utc": "2026-07-02T09:00:00Z",
-                "sender": "alice@mwi.in",
-                "recipients": ["bob@mwi.in"],
-                "cc": [],
-                "subject": "Payout Audit",
-                "body": "Please verify creator payout PO-100 in INR.",
-                "attachments": [],
-            }
-        ]),
+        json.dumps(
+            [
+                {
+                    "email_id": "EM-0001",
+                    "thread_id": "THR-0001",
+                    "timestamp_utc": "2026-07-02T09:00:00Z",
+                    "sender": "alice@mwi.in",
+                    "recipients": ["bob@mwi.in"],
+                    "cc": [],
+                    "subject": "Payout Audit",
+                    "body": "Please verify creator payout PO-100 in INR.",
+                    "attachments": [],
+                }
+            ]
+        ),
         encoding="utf-8",
     )
 
@@ -54,36 +58,47 @@ def test_parse_and_chunk_slack_channels(tmp_path: Path) -> None:
     slack_dir = tmp_path / "slack"
     slack_dir.mkdir()
     (slack_dir / "users.json").write_text(
-        json.dumps([
-            {"user_id": "U-1", "name": "Alice", "role": "Lead", "department": "Trust & Safety"}
-        ]),
+        json.dumps(
+            [
+                {
+                    "user_id": "U-1",
+                    "name": "Alice",
+                    "role": "Lead",
+                    "department": "Trust & Safety",
+                }
+            ]
+        ),
         encoding="utf-8",
     )
     (slack_dir / "channels.json").write_text(
-        json.dumps([
-            {
-                "channel_id": "CH-04",
-                "name": "trust-and-safety",
-                "channel_name": "#trust-and-safety",
-                "is_private": True,
-                "topic": "Moderation",
-                "member_user_ids": ["U-1"],
-            }
-        ]),
+        json.dumps(
+            [
+                {
+                    "channel_id": "CH-04",
+                    "name": "trust-and-safety",
+                    "channel_name": "#trust-and-safety",
+                    "is_private": True,
+                    "topic": "Moderation",
+                    "member_user_ids": ["U-1"],
+                }
+            ]
+        ),
         encoding="utf-8",
     )
     (slack_dir / "messages.json").write_text(
-        json.dumps([
-            {
-                "message_id": "SL-0010",
-                "channel_id": "CH-04",
-                "thread_ts": "2026-08-01T10:00:00Z",
-                "is_thread_reply": False,
-                "user_id": "U-1",
-                "timestamp_utc": "2026-08-01T10:00:00Z",
-                "text": "Reviewing DMCA strike on CR-101.",
-            }
-        ]),
+        json.dumps(
+            [
+                {
+                    "message_id": "SL-0010",
+                    "channel_id": "CH-04",
+                    "thread_ts": "2026-08-01T10:00:00Z",
+                    "is_thread_reply": False,
+                    "user_id": "U-1",
+                    "timestamp_utc": "2026-08-01T10:00:00Z",
+                    "text": "Reviewing DMCA strike on CR-101.",
+                }
+            ]
+        ),
         encoding="utf-8",
     )
 
@@ -105,8 +120,7 @@ def test_parse_and_chunk_logs(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     (logs_dir / "payment_gateway.csv").write_text(
-        "timestamp_utc,txn_id,status\n"
-        "2026-07-01T02:00:00Z,TX-1,SUCCESS\n",
+        "timestamp_utc,txn_id,status\n2026-07-01T02:00:00Z,TX-1,SUCCESS\n",
         encoding="utf-8",
     )
 
@@ -136,4 +150,3 @@ def test_readonly_sqlite_reader_blocks_writes(tmp_path: Path) -> None:
         reader.execute_readonly_select("DELETE FROM employees")
     with pytest.raises(SQLiteQueryError, match="not in ALLOWED_TABLES"):
         reader.lookup_by_pk("secret_table", "1")
-

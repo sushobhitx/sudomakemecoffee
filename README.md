@@ -19,7 +19,7 @@ Full brief: [docs/client-brief.md](docs/client-brief.md)
 | Retrieval        | Supabase `pgvector` + Postgres full-text search + Bounded SQLite Reader |
 | Auth             | Supabase Auth (email + department RBAC)                                 |
 | Hosting          | Railway                                                                 |
-| LLM + Embeddings | OpenAI                                                                  |
+| LLM + Embeddings | Google Gemini (`gemini-3.5-flash-lite`, `gemini-embedding-2`)          |
 
 ## Repo Layout
 
@@ -47,7 +47,7 @@ Install these tools before setting up `backend/` or `frontend/`:
 | [Node.js](https://nodejs.org/) | 20+ (LTS) | Frontend toolchain | nodejs.org or `nvm install --lts` |
 | [pnpm](https://pnpm.io/installation) | latest | Frontend package manager | `corepack enable && corepack prepare pnpm@latest --activate` |
 
-You will also need accounts and API keys for external services once the application is wired up. Start with [docs/guides/supabase-setup.md](docs/guides/supabase-setup.md) (account + project), then create an [OpenAI API key](https://platform.openai.com/api-keys) for LLM generation and embeddings.
+You will also need accounts and API keys for external services once the application is wired up. Start with [docs/guides/supabase-setup.md](docs/guides/supabase-setup.md) (account + project), then create a [Google AI Studio API key](https://aistudio.google.com/apikey) for Gemini generation and embeddings.
 
 ## Running Locally
 
@@ -69,8 +69,11 @@ The investigation corpus contains operational and financial records for **Media 
 
 ### Dataset Directory Contents
 
+The corpus payload is not committed. Provision the pinned dataset using
+[the dataset inventory instructions](backend/data/DATASET_INVENTORY.md).
+
 ```text
-data/
+backend/data/mwi_dataset/
 ├── README.md
 ├── database/   # SQLite database (mwi_enterprise.db): org directory, creators, transactions, payouts, operations
 ├── logs/       # System, ingest, cloud ACL, moderation, payment gateway, and auth logs (.log, .csv, .json)

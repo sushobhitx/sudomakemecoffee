@@ -12,4 +12,3 @@ def get_gemini_model(model_name: str | None = None) -> GoogleModel:
     target_model = model_name or settings.gemini_generation_model
     provider = GoogleProvider(api_key=api_key)
     return GoogleModel(target_model, provider=provider)
-

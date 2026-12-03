@@ -57,7 +57,11 @@ def parse_slack(
     for ch in channels_raw:
         cid = str(ch["channel_id"])
         cname = str(ch.get("channel_name") or f"#{ch['name']}")
-        if source_ref_filter and cid != source_ref_filter and cname != source_ref_filter:
+        if (
+            source_ref_filter
+            and cid != source_ref_filter
+            and cname != source_ref_filter
+        ):
             continue
 
         depts = sorted(
@@ -69,7 +73,11 @@ def parse_slack(
         )
         ch_msgs = sorted(
             msgs_by_channel.get(cid, []),
-            key=lambda m: (str(m.get("thread_ts") or ""), str(m.get("timestamp_utc") or ""), str(m.get("message_id") or "")),
+            key=lambda m: (
+                str(m.get("thread_ts") or ""),
+                str(m.get("timestamp_utc") or ""),
+                str(m.get("message_id") or ""),
+            ),
         )
         canonical = json.dumps({"channel": ch, "messages": ch_msgs}, sort_keys=True)
         sha = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -105,7 +113,9 @@ def chunk_slack_channel(
     encoding = get_embedding_encoding()
     threads: dict[str, list[dict[str, Any]]] = {}
     for msg in bundle.messages:
-        thread_key = str(msg.get("thread_ts") or msg.get("timestamp_utc") or msg["message_id"])
+        thread_key = str(
+            msg.get("thread_ts") or msg.get("timestamp_utc") or msg["message_id"]
+        )
         threads.setdefault(thread_key, []).append(msg)
 
     records: list[ChunkRecord] = []

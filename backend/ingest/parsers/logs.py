@@ -42,7 +42,11 @@ def discover_log_files(
     for path in sorted(logs_dir.iterdir()):
         if not path.is_file() or path.suffix.lower() not in SUPPORTED_LOG_EXTENSIONS:
             continue
-        if source_ref_filter and path.name != source_ref_filter and f"logs/{path.name}" != source_ref_filter:
+        if (
+            source_ref_filter
+            and path.name != source_ref_filter
+            and f"logs/{path.name}" != source_ref_filter
+        ):
             continue
         items.append(
             LogFileItem(
@@ -60,7 +64,9 @@ def _format_log_records(item: LogFileItem) -> list[tuple[int, str, str]]:
     entries: list[tuple[int, str, str]] = []
 
     if suffix == ".csv":
-        with item.path.open("r", encoding="utf-8", errors="replace", newline="") as handle:
+        with item.path.open(
+            "r", encoding="utf-8", errors="replace", newline=""
+        ) as handle:
             reader = csv.DictReader(handle)
             for row_num, row in enumerate(reader, start=1):
                 ts = str(row.get("timestamp_utc") or "")
@@ -76,9 +82,7 @@ def _format_log_records(item: LogFileItem) -> list[tuple[int, str, str]]:
                     continue
                 obj = json.loads(stripped)
                 ts = str(obj.get("timestamp_utc") or "")
-                kv = " ".join(
-                    f"{k}={v}" for k, v in obj.items() if v not in (None, "")
-                )
+                kv = " ".join(f"{k}={v}" for k, v in obj.items() if v not in (None, ""))
                 entries.append((line_no, f"[line {line_no}] {kv}", ts))
         return entries
 

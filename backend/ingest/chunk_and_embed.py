@@ -61,7 +61,9 @@ class IngestionReport:
         default_factory=lambda: settings.gemini_generation_model
     )
     embedding_provider: str = "Google Gemini"
-    embedding_model: str = field(default_factory=lambda: settings.gemini_embedding_model)
+    embedding_model: str = field(
+        default_factory=lambda: settings.gemini_embedding_model
+    )
     embedding_dimensions: int = field(
         default_factory=lambda: settings.gemini_embedding_dimensions
     )
@@ -133,7 +135,7 @@ def _upsert_source_and_chunks(
 
         existing.display_name = display_name
         existing.sha256 = sha256
-        if department_acl is not None and not existing.department_acl:
+        if department_acl is not None:
             existing.department_acl = department_acl
         existing.source_metadata = {
             **(existing.source_metadata or {}),
@@ -249,7 +251,11 @@ def _persist_unit(
                 if existing_sha is not None and existing_sha == sha256:
                     report.skipped += 1
                     report.record_stat(source_type, "skipped", 1)
-                    logger.info("source_skipped_unchanged", source_type=source_type, source_ref=source_ref)
+                    logger.info(
+                        "source_skipped_unchanged",
+                        source_type=source_type,
+                        source_ref=source_ref,
+                    )
                     return
 
             try:
@@ -287,7 +293,9 @@ def _persist_unit(
                 report.skipped += 1
                 report.record_stat(source_type, "skipped", 1)
     except (EmbeddingError, SQLAlchemyError, ValueError) as exc:
-        report.errors.append(f"Database/embedding failed for {source_type}:{source_ref}: {exc}")
+        report.errors.append(
+            f"Database/embedding failed for {source_type}:{source_ref}: {exc}"
+        )
         logger.error(
             "ingestion_failed",
             source_type=source_type,
@@ -309,7 +317,8 @@ def run_ingestion(
     max_chunks: int | None = None,
     engine: Engine | None = None,
     embedding_client: EmbeddingClient | None = None,
-    converter_fn: Callable[[DocumentDiscoveryItem, Path], ConvertedDocument] | None = None,
+    converter_fn: Callable[[DocumentDiscoveryItem, Path], ConvertedDocument]
+    | None = None,
 ) -> IngestionReport:
     """Execute the multi-source ingestion pipeline."""
     if force and skip_existing:
@@ -336,13 +345,17 @@ def run_ingestion(
         if (data_dir / "emails" / "emails.json").is_file():
             all_emails = parse_emails(data_dir)
             for item, acl, parents in discover_email_attachments(data_dir, all_emails):
-                if source_ref and item.source_ref != source_ref and item.display_name != source_ref:
+                if (
+                    source_ref
+                    and item.source_ref != source_ref
+                    and item.display_name != source_ref
+                ):
                     continue
                 att_pairs.append((item, acl, parents))
 
-        all_doc_entries: list[tuple[DocumentDiscoveryItem, list[str], dict[str, Any]]] = [
-            (item, [], {}) for item in doc_items
-        ] + [
+        all_doc_entries: list[
+            tuple[DocumentDiscoveryItem, list[str], dict[str, Any]]
+        ] = [(item, [], {}) for item in doc_items] + [
             (item, acl, {"parent_email_ids": parents})
             for item, acl, parents in att_pairs
         ]
@@ -355,13 +368,17 @@ def run_ingestion(
                 converted = (
                     converter_fn(item, processed_dir)
                     if converter_fn is not None
-                    else convert_document(item, processed_dir=processed_dir, converter=shared_converter)
+                    else convert_document(
+                        item, processed_dir=processed_dir, converter=shared_converter
+                    )
                 )
                 report.converted += 1
             except ConversionError as exc:
                 report.conversion_failures += 1
                 report.errors.append(str(exc))
-                logger.error("conversion_failed", source_ref=item.source_ref, error=str(exc))
+                logger.error(
+                    "conversion_failed", source_ref=item.source_ref, error=str(exc)
+                )
                 continue
 
             try:
@@ -442,7 +459,9 @@ def run_ingestion(
                 report.converted += 1
             except (ChunkValidationError, ValueError) as exc:
                 report.conversion_failures += 1
-                report.errors.append(f"Slack chunking failed for {bundle.channel_id}: {exc}")
+                report.errors.append(
+                    f"Slack chunking failed for {bundle.channel_id}: {exc}"
+                )
                 continue
 
             _persist_unit(

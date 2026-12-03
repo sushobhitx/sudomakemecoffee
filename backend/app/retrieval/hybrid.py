@@ -49,17 +49,14 @@ class HybridRetriever:
         rrf_k: int = 60,
     ) -> list[RetrievedChunk]:
         """Run semantic + full-text queries and fuse rankings with RRF."""
-        if not query.strip():
+        if not query.strip() or department is None or not department.strip():
             return []
 
+        department = department.strip()
         query_vec = self._embedder.embed_text(query)
         vec_literal = "[" + ",".join(f"{x:.8f}" for x in query_vec) + "]"
 
-        acl_clause = (
-            "AND sd.department_acl ? :department"
-            if department is not None
-            else ""
-        )
+        acl_clause = "AND sd.department_acl ? :department"
 
         vector_sql = text(
             f"""
@@ -100,8 +97,7 @@ class HybridRetriever:
         )
 
         params: dict[str, Any] = {"vec": vec_literal, "q": query, "k": candidate_k}
-        if department is not None:
-            params["department"] = department
+        params["department"] = department
 
         with self._engine.connect() as conn:
             vec_rows = conn.execute(vector_sql, params).mappings().all()
@@ -133,4 +129,3 @@ class HybridRetriever:
             )
             for cid in ranked_ids
         ]
-

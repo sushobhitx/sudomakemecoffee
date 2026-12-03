@@ -11,4 +11,3 @@
 
 ## 2. Fail-Closed ACLs on `DOC` and `LOG`
 - Neither `documents/` nor `logs/` includes an explicit department ACL manifest in the dataset. Per fail-closed policy, their `department_acl` is set to `[]` in `source_documents` rather than granting unrestricted department access.
-

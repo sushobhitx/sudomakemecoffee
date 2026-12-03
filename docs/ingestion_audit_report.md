@@ -1,6 +1,9 @@
 # MWI Intelligence Copilot — Ingestion & Embedding Audit Report
 
 > **Update (Gemini Migration):** The project has since been migrated from OpenAI to Google Gemini (`gemini-3.5-flash-lite` + `gemini-embedding-2` at 1536 dimensions) and verified against live Gemini API and live Supabase PostgreSQL. See [docs/gemini_migration_report.md](gemini_migration_report.md) for current live verification results.
+>
+> The remaining audit below is a historical snapshot from before that migration;
+> its OpenAI-specific setup findings do not describe the current configuration.
 
 ## 1. Executive Summary
 
@@ -146,4 +149,3 @@ uv run python -m ingest.chunk_and_embed --source-ref <MWI_DOCUMENT_NAME> --dry-r
 # 5. Ingest one MWI document and verify
 uv run python -m ingest.chunk_and_embed --source-ref <MWI_DOCUMENT_NAME>
 ```
-

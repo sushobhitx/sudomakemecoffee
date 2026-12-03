@@ -11,9 +11,7 @@ from ingest.embeddings import EmbeddingClient, EmbeddingError
 
 
 def _fake_gemini_response(vectors: list[list[float]]) -> SimpleNamespace:
-    return SimpleNamespace(
-        embeddings=[SimpleNamespace(values=vec) for vec in vectors]
-    )
+    return SimpleNamespace(embeddings=[SimpleNamespace(values=vec) for vec in vectors])
 
 
 def test_embedding_client_defaults_to_gemini_settings() -> None:

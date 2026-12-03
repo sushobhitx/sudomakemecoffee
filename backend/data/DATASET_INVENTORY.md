@@ -6,6 +6,21 @@
 - **Total Files (excluding `.git/`):** `44`
 - **Machine-Readable Manifest:** `backend/data/dataset_manifest.json`
 
+## Provision the Dataset
+
+The corpus payload is intentionally not committed to this repository. From the
+repository root, clone the pinned dataset revision before running ingestion or
+SQLite retrieval:
+
+```sh
+git clone https://github.com/Application-Club-MNNIT/mwi_dataset.git backend/data/mwi_dataset
+git -C backend/data/mwi_dataset checkout --detach 3cfed5eebc228d1e5873160a139c9e3eee271046
+```
+
+When running the backend from `backend/`, the default SQLite path resolves to
+`data/mwi_dataset/database/mwi_enterprise.db`. The `MWI_SQLITE_PATH` setting can
+override it.
+
 ## Summary by Category
 
 | Category | Files | Format(s) | Records / Units | Citation Format | ACL Source |
@@ -42,4 +57,3 @@
 | `moderation_audit.log` | Line-oriented `.log` | 5,000 lines | 418 |
 | `payment_gateway.csv` | CSV | 10,000 data rows | 834 |
 | `rtmp_ingest.log` | Line-oriented `.log` | 10,000 lines | 787 |
-

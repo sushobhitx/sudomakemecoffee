@@ -1,9 +1,21 @@
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 
-app = FastAPI(title="SudoMakeMeCoffee API")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
+    settings.require_gemini_api_key()
+    settings.require_database_url()
+    settings.require_supabase_auth()
+    yield
+
+
+app = FastAPI(title="SudoMakeMeCoffee API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

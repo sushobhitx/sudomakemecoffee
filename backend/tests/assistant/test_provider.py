@@ -18,4 +18,3 @@ def test_get_gemini_model_requires_api_key(monkeypatch) -> None:
     monkeypatch.setattr(settings, "gemini_api_key", None)
     with pytest.raises(ValueError, match="GEMINI_API_KEY"):
         get_gemini_model()
-
