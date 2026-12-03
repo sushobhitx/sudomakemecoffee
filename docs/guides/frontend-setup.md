@@ -4,6 +4,8 @@ This project uses a Vite + React SPA because the frontend is an internal tool th
 
 ## Init (from empty `frontend/`)
 
+The Vite scaffold is already present in this repository. For an existing checkout, skip this section; `create vite` cancels when the target directory contains existing files.
+
 ```bash
 cd frontend
 pnpm create vite . --template react-ts
@@ -11,6 +13,7 @@ pnpm install
 pnpm add react-router-dom @supabase/supabase-js
 pnpm add -D tailwindcss @tailwindcss/vite
 pnpm dlx shadcn@latest init
+pnpm dlx shadcn@latest add --all --yes
 ```
 
 ## Run
