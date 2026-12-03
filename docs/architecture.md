@@ -27,7 +27,7 @@ flowchart LR
         sqlite[(Enterprise SQLite<br/>mwi_enterprise.db<br/>read-only operational store)]
     end
 
-    openai[OpenAI<br/>LLM + Embeddings]
+    gemini[Google Gemini<br/>gemini-3.5-flash-lite + gemini-embedding-2]
     corpus[MWI Enterprise Corpus<br/>PDF, DOCX, MD, Logs, Emails, Slack]
     ingestion[Ingestion Pipeline<br/>parse, redact/RBAC tag, chunk, embed]
 
@@ -38,11 +38,11 @@ flowchart LR
     backend -->|verify user & role| auth
     backend -->|hybrid search & persist<br/>threads + citations| db
     backend -->|read-only structured queries| sqlite
-    backend -->|generate grounded analysis| openai
+    backend -->|generate grounded analysis| gemini
     backend -->|stream answer + evidence| browser
 
     corpus --> ingestion
-    ingestion -->|create embeddings| openai
+    ingestion -->|create embeddings| gemini
     ingestion -->|store documents + chunks| db
 
 ```
@@ -85,7 +85,7 @@ flowchart LR
 
 * PydanticAI for typed LLM orchestration
 
-* OpenAI SDK for reasoning/generation and embeddings
+* Google Gen AI SDK (`google-genai`) for `gemini-3.5-flash-lite` generation and `gemini-embedding-2` (1536d) embeddings
 
 * Supabase Python client for server-side database access
 
@@ -268,7 +268,7 @@ SudoMakeMeCoffee uses a **Hybrid Unstructured + Bounded Structured Retrieval** s
 
 1. **Hybrid Unstructured Search (Supabase Postgres):**
 
-   * **Semantic Search (`pgvector`):** Embeds the employee's query via OpenAI embeddings to find conceptually related SOPs, postmortems, town hall notes, emails, and Slack discussions.
+   * **Semantic Search (`pgvector`):** Embeds the employee's query via Gemini embeddings (`gemini-embedding-2`, 1536d) to find conceptually related SOPs, postmortems, town hall notes, emails, and Slack discussions.
 
    * **Lexical Search (`tsvector`):** Executes Postgres full-text search to match exact error codes, creator handles, agency names, and log event types.
 
@@ -384,11 +384,15 @@ Each service uses a single validated configuration module:
 
 * `MWI_SQLITE_PATH` (path to read-only `mwi_enterprise.db`)
 
-* `OPENAI_API_KEY`
+* `GEMINI_API_KEY`
+
+* `GEMINI_GENERATION_MODEL` (default `gemini-3.5-flash-lite`)
+
+* `GEMINI_EMBEDDING_MODEL` (default `gemini-embedding-2`)
+
+* `GEMINI_EMBEDDING_DIMENSIONS` (default `1536`)
 
 * `ALLOWED_ORIGINS`
-
-* `EMBEDDING_MODEL` and `EMBEDDING_DIMENSIONS`
 
 ## Deployment Shape
 

@@ -9,11 +9,7 @@ uv sync
 uv run uvicorn app.main:app --reload
 ```
 
-Set the required `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, and `OPENAI_API_KEY` values in
-`.env` in this directory. Optional settings include `OPENAI_EMBEDDING_MODEL`,
-`OPENAI_EMBEDDING_DIMENSIONS`, and comma-separated `ALLOWED_ORIGINS`.
-Never commit `.env` or real credentials.
+Set the required `GEMINI_API_KEY` and `DATABASE_URL` values in `.env` in this directory (copy from `.env.example`), along with `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` for auth flows. Optional settings include `GEMINI_GENERATION_MODEL` (default `gemini-3.5-flash-lite`), `GEMINI_EMBEDDING_MODEL` (default `gemini-embedding-2`), `GEMINI_EMBEDDING_DIMENSIONS` (default `1536`), and comma-separated `ALLOWED_ORIGINS`. Never commit `.env` or real credentials.
 
 The root URL links to the API docs and health check. Verify health with
 `curl http://localhost:8000/health`.
