@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     openai_embedding_dimensions: int = 1536
 
     # Comma-separated in .env; use `cors_origins` for the parsed list.
-    allowed_origins: str = "http://localhost:5173"
+    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     @computed_field
     @property
