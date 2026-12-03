@@ -33,6 +33,8 @@ pnpm-debug.log*
 /data/slack/
 /data/downloads/*
 !/data/downloads/.gitkeep
+/backend/data/mwi_dataset/
+/backend/data/processed/
 *.parquet
 
 # IDE / OS

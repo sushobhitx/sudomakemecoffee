@@ -9,17 +9,21 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    supabase_url: str
-    supabase_anon_key: str
-    supabase_service_role_key: str
-    database_url: str
+    # Supabase & PostgreSQL (validated per-feature when used)
+    supabase_url: str | None = None
+    supabase_anon_key: str | None = None
+    supabase_service_role_key: str | None = None
+    database_url: str | None = None
 
-    openai_api_key: str
-    openai_embedding_model: str = "text-embedding-3-small"
-    openai_embedding_dimensions: int = 1536
+    # Google Gemini API
+    gemini_api_key: str | None = None
+    gemini_generation_model: str = "gemini-3.5-flash-lite"
+    gemini_embedding_model: str = "gemini-embedding-2"
+    gemini_embedding_dimensions: int = 1536
 
     # Comma-separated in .env; use `cors_origins` for the parsed list.
     allowed_origins: str = "http://localhost:5173"
+    mwi_sqlite_path: str = "data/mwi_dataset/database/mwi_enterprise.db"
 
     @computed_field
     @property
@@ -29,5 +33,31 @@ class Settings(BaseSettings):
             for origin in self.allowed_origins.split(",")
             if origin.strip()
         ]
+
+    @staticmethod
+    def _require_non_empty(value: str | None, name: str) -> str:
+        cleaned = (value or "").strip()
+        if not cleaned or cleaned.startswith("<your-") or "<your-" in cleaned:
+            raise ValueError(f"Missing or invalid required setting: {name}")
+        return cleaned
+
+    def require_gemini_api_key(self) -> str:
+        """Return validated GEMINI_API_KEY or raise ValueError."""
+        return self._require_non_empty(self.gemini_api_key, "GEMINI_API_KEY")
+
+    def require_database_url(self) -> str:
+        """Return validated DATABASE_URL or raise ValueError."""
+        return self._require_non_empty(self.database_url, "DATABASE_URL")
+
+    def require_supabase_auth(self) -> tuple[str, str, str]:
+        """Return validated (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY)."""
+        return (
+            self._require_non_empty(self.supabase_url, "SUPABASE_URL"),
+            self._require_non_empty(self.supabase_anon_key, "SUPABASE_ANON_KEY"),
+            self._require_non_empty(
+                self.supabase_service_role_key, "SUPABASE_SERVICE_ROLE_KEY"
+            ),
+        )
+
 
 settings = Settings()
