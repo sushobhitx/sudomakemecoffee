@@ -102,7 +102,9 @@ def test_message_history_route_returns_403_for_another_user(
     async def override_session() -> AsyncIterator[AsyncSession]:
         yield session
 
-    monkeypatch.setitem(app.dependency_overrides, get_current_user, override_current_user)
+    monkeypatch.setitem(
+        app.dependency_overrides, get_current_user, override_current_user
+    )
     monkeypatch.setitem(app.dependency_overrides, get_db_session, override_session)
 
     response = TestClient(app).get(f"/chat/threads/{thread_id}/messages")
@@ -133,7 +135,9 @@ def test_create_thread_provisions_unassigned_profile(
     async def override_session() -> AsyncIterator[AsyncSession]:
         yield session
 
-    monkeypatch.setitem(app.dependency_overrides, get_current_user, override_current_user)
+    monkeypatch.setitem(
+        app.dependency_overrides, get_current_user, override_current_user
+    )
     monkeypatch.setitem(app.dependency_overrides, get_db_session, override_session)
 
     response = TestClient(app).post("/chat/threads", json={})
@@ -175,7 +179,9 @@ def test_message_history_route_returns_saved_messages(
     async def override_session() -> AsyncIterator[AsyncSession]:
         yield session
 
-    monkeypatch.setitem(app.dependency_overrides, get_current_user, override_current_user)
+    monkeypatch.setitem(
+        app.dependency_overrides, get_current_user, override_current_user
+    )
     monkeypatch.setitem(app.dependency_overrides, get_db_session, override_session)
 
     response = TestClient(app).get(f"/chat/threads/{thread_id}/messages")
@@ -205,7 +211,9 @@ def test_chat_stream_route_returns_ai_sdk_sse_and_persists_turn(
     async def override_session() -> AsyncIterator[AsyncSession]:
         yield session
 
-    monkeypatch.setitem(app.dependency_overrides, get_current_user, override_current_user)
+    monkeypatch.setitem(
+        app.dependency_overrides, get_current_user, override_current_user
+    )
     monkeypatch.setitem(app.dependency_overrides, get_db_session, override_session)
 
     response = TestClient(app).post(
@@ -258,9 +266,7 @@ def test_stream_persists_both_messages_and_emits_ui_stream() -> None:
     chunks = asyncio.run(collect_stream())
     persisted_messages = session.add_all.call_args.args[0]
     stream_events = [
-        json.loads(chunk[6:])
-        for chunk in chunks
-        if chunk.startswith("data: {")
+        json.loads(chunk[6:]) for chunk in chunks if chunk.startswith("data: {")
     ]
 
     assert [message.role for message in persisted_messages] == ["user", "assistant"]

@@ -112,9 +112,7 @@ async def get_owned_thread(
 ) -> ChatThread:
     if lock:
         result = await session.execute(
-            select(ChatThread)
-            .where(ChatThread.id == thread_id)
-            .with_for_update()
+            select(ChatThread).where(ChatThread.id == thread_id).with_for_update()
         )
         thread = result.scalar_one_or_none()
     else:

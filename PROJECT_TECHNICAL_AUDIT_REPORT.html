@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Technical Audit &amp; Implementation Report — sudomakemecoffee</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --critical-bg: #fef2f2;
+      --critical-text: #991b1b;
+      --critical-border: #fecaca;
+      --high-bg: #fff7ed;
+      --high-text: #9a3412;
+      --high-border: #fed7aa;
+      --medium-bg: #fefce8;
+      --medium-text: #854d0e;
+      --medium-border: #fef08a;
+      --low-bg: #f0f9ff;
+      --low-text: #075985;
+      --low-border: #bae6fd;
+      --ok-bg: #f0fdf4;
+      --ok-text: #166534;
+      --ok-border: #bbf7d0;
+      --neutral-bg: #f1f5f9;
+      --neutral-text: #334155;
+      --neutral-border: #cbd5e1;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --radius: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      z-index: 20;
+    }
+
+    .sidebar-brand {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+
+    .sidebar-brand p {
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+
+    .toc-controls {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-list li {
+      margin-bottom: 2px;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .toc-list a:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .main {
+      padding: 32px 40px 64px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Mobile Header */
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h2 {
+      font-size: 26px;
+      line-height: 1.25;
+      margin: 0 0 10px;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      margin: 0 0 20px;
+      font-size: 15px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      font-weight: 600;
+    }
+
+    .meta-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    /* Audit Sections */
+    details.section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.section > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 22px;
+      background: var(--surface);
+      border-bottom: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    details.section[open] > summary {
+      border-bottom-color: var(--border);
+      background: #fcfdff;
+    }
+
+    details.section > summary::-webkit-details-marker { display: none; }
+
+    .summary-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .chevron {
+      font-size: 12px;
+      color: var(--text-subtle);
+      transition: transform 0.2s;
+    }
+
+    details.section[open] > summary .chevron {
+      transform: rotate(180deg);
+    }
+
+    .section-body {
+      padding: 20px 24px 24px;
+    }
+
+    h3 {
+      font-size: 15.5px;
+      margin: 20px 0 8px;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    h3:first-child { margin-top: 0; }
+
+    h4 {
+      font-size: 14px;
+      margin: 14px 0 6px;
+      color: var(--text);
+    }
+
+    p { margin: 0 0 12px; }
+
+    ul, ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+    }
+
+    li { margin-bottom: 5px; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    pre {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      overflow-x: auto;
+      margin: 0 0 14px;
+      line-height: 1.5;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .badge-critical { background: var(--critical-bg); color: var(--critical-text); border-color: var(--critical-border); }
+    .badge-high { background: var(--high-bg); color: var(--high-text); border-color: var(--high-border); }
+    .badge-medium { background: var(--medium-bg); color: var(--medium-text); border-color: var(--medium-border); }
+    .badge-low { background: var(--low-bg); color: var(--low-text); border-color: var(--low-border); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge-neutral { background: var(--neutral-bg); color: var(--neutral-text); border-color: var(--neutral-border); }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin: 12px 0 16px;
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      background: var(--surface-alt);
+      font-size: 14px;
+    }
+
+    .callout-info { border-left-color: var(--primary); background: var(--primary-soft); }
+    .callout-warn { border-left-color: #d97706; background: var(--medium-bg); }
+    .callout-danger { border-left-color: #dc2626; background: var(--critical-bg); }
+    .callout-ok { border-left-color: #16a34a; background: var(--ok-bg); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+
+    /* Search / Filter Toolbar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .filter-input {
+      flex: 1 1 220px;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: var(--sans);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .filter-select {
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: var(--sans);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .filter-count {
+      font-size: 12px;
+      color: var(--text-subtle);
+      font-weight: 600;
+    }
+
+    /* Mermaid containers */
+    .diagram-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin: 12px 0 18px;
+      overflow-x: auto;
+    }
+
+    .diagram-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      margin-bottom: 10px;
+    }
+
+    /* Scorecards */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 12px 0 18px;
+    }
+
+    .score-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: var(--surface-alt);
+    }
+
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .score-title { font-weight: 700; font-size: 14px; }
+    .score-num { font-weight: 800; font-size: 18px; color: var(--primary); }
+
+    .score-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    .score-note {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .mobile-bar { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: -300px;
+        top: 49px;
+        height: calc(100vh - 49px);
+        width: 280px;
+        transition: left 0.2s ease;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+      }
+      .sidebar.open { left: 0; }
+      .main { padding: 20px 16px 48px; }
+    }
+
+    /* Print */
+    @media print {
+      body { background: #ffffff; font-size: 12px; }
+      .sidebar, .mobile-bar, .toc-controls, .filter-bar, .chevron { display: none !important; }
+      .layout { display: block; }
+      .main { max-width: 100%; padding: 0; }
+      details.section { box-shadow: none; break-inside: avoid-page; margin-bottom: 14px; }
+      .hero { box-shadow: none; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-bar">
+    <strong>sudomakemecoffee — Technical Audit</strong>
+    <button class="btn" type="button" id="mobileMenuBtn">Menu</button>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <h1>sudomakemecoffee</h1>
+        <p>Technical Audit &amp; Implementation Report</p>
+      </div>
+      <div class="toc-controls">
+        <button class="btn btn-primary" type="button" id="expandAllBtn">Expand All</button>
+        <button class="btn" type="button" id="collapseAllBtn">Collapse All</button>
+        <button class="btn" type="button" onclick="window.print()">Print</button>
+      </div>
+      <nav aria-label="Table of Contents">
+        <ul class="toc-list" id="tocList">
+          <li><a href="#sec-1">1. Project Overview</a></li>
+          <li><a href="#sec-2">2. Complete Technology Stack</a></li>
+          <li><a href="#sec-3">3. Complete API Inventory</a></li>
+          <li><a href="#sec-4">4. AI Models &amp; Integration Audit</a></li>
+          <li><a href="#sec-5">5. Library &amp; Dependency Audit</a></li>
+          <li><a href="#sec-6">6. Database &amp; Data Flow</a></li>
+          <li><a href="#sec-7">7. Authentication &amp; Security</a></li>
+          <li><a href="#sec-8">8. Application Architecture</a></li>
+          <li><a href="#sec-9">9. Feature-to-Code Mapping</a></li>
+          <li><a href="#sec-10">10. Performance &amp; Scalability</a></li>
+          <li><a href="#sec-11">11. Deployment &amp; Infrastructure</a></li>
+          <li><a href="#sec-12">12. Limitations &amp; Technical Debt</a></li>
+          <li><a href="#sec-13">13. Recommendations</a></li>
+          <li><a href="#sec-14">14. Final Technical Inventory</a></li>
+          <li><a href="#sec-15">15. Final Executive Assessment</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="hero">
+        <span class="hero-eyebrow">Read-Only Codebase &amp; Architecture Audit</span>
+        <h2>sudomakemecoffee (MWI Intelligence Copilot) — Technical Audit Report</h2>
+        <p class="hero-sub">
+          Comprehensive technical inspection of the repository at commit <code>dc81747</code> (2026-12-03).
+          All findings strictly distinguish <strong>implemented code</strong> from <strong>installed-but-unused dependencies</strong> and <strong>documented target architecture</strong>.
+        </p>
+        <div class="meta-grid">
+          <div class="meta-card">
+            <div class="meta-label">Implementation Stage</div>
+            <div class="meta-val">Early Scaffold (Phase 1–2)</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-label">Backend Status</div>
+            <div class="meta-val">FastAPI + 6 SQLAlchemy Models + 1 Migration</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-label">Frontend Status</div>
+            <div class="meta-val">Stock Vite Demo + 63 shadcn/ui Primitives</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-label">Verified Checks</div>
+            <div class="meta-val">pytest: 6/6 &middot; ruff: 0 err &middot; tsc: 0 err</div>
+          </div>
+        </div>
+      </header>
+      <p><strong>Historical snapshot:</strong> This audit predates the Gemini migration. Its OpenAI-specific implementation and setup findings are no longer current; see <code>docs/gemini_migration_report.md</code>.</p>
+
+      <!-- SECTION 1 -->
+      <details class="section" id="sec-1" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">1</span> Project Overview</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <h3>What the Project Does &amp; Target Purpose</h3>
+          <p>
+            <strong>sudomakemecoffee</strong> (target product name: <strong>MWI Intelligence Copilot</strong>) is designed to be an internal AI-powered investigation assistant for <strong>Media Wave Interactive Pvt. Ltd. (MWI)</strong>, an Indian interactive live-streaming platform headquartered in Bengaluru with streaming operations in Mumbai (<code>README.md</code>, <code>docs/client_brief.md</code>, <code>docs/architecture.md</code>).
+          </p>
+          <p>
+            Its intended purpose is to let authorized MWI employees across nine departments (Infrastructure, Engineering, Partnerships, Trust &amp; Safety, Finance, Legal, Product, Communications, and HR) ask plain-English investigation questions across disconnected enterprise records—documents, operational logs, corporate emails, Slack messages, and a read-only SQLite operational database (<code>mwi_enterprise.db</code>)—and receive strictly grounded answers with exact source citations, INR currency formatting, and UTC ISO-8601 timestamps.
+          </p>
+
+          <div class="callout callout-warn">
+            <strong>Reality Check — Current Implemented State:</strong> While the documentation and database schema are detailed, the application itself is at an <strong>early scaffold stage</strong>. Neither the RAG pipeline, the PydanticAI agent, the authentication layer, nor the chat UI is implemented yet.
+          </div>
+
+          <h3>Overall Application Workflow (Intended vs. Actual)</h3>
+          <ul>
+            <li><strong>Actual Implemented Workflow:</strong> The backend (<code>backend/app/main.py</code>) serves only <code>GET /</code> and <code>GET /health</code> with CORS middleware. The frontend (<code>frontend/src/App.tsx</code>) renders the default Vite + React counter template with zero backend API calls or Supabase auth wiring.</li>
+            <li><strong>Documented Target Workflow:</strong> Employee signs in via Supabase Email Auth &rarr; React SPA sends authenticated query with Bearer JWT to FastAPI &rarr; FastAPI verifies JWT &amp; department RBAC &rarr; PydanticAI agent runs hybrid search (<code>pgvector</code> + Postgres FTS with RRF) + bounded read-only SQLite queries &rarr; GroundingValidator checks citations &rarr; FastAPI streams response and persists thread/messages/citations to Supabase Postgres.</li>
+          </ul>
+
+          <h3>Implementation Status Matrix</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Capability / Area</th>
+                  <th>Status</th>
+                  <th>Evidence in Codebase</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Backend Config &amp; Env Validation</td>
+                  <td><span class="badge badge-ok">Implemented</span></td>
+                  <td><code>backend/app/config.py</code> (<code>Settings</code> via <code>pydantic-settings</code>)</td>
+                </tr>
+                <tr>
+                  <td>FastAPI Entrypoint &amp; Health Check</td>
+                  <td><span class="badge badge-ok">Implemented</span></td>
+                  <td><code>backend/app/main.py</code> (<code>GET /</code>, <code>GET /health</code>, <code>CORSMiddleware</code>)</td>
+                </tr>
+                <tr>
+                  <td>Core Postgres Schema &amp; RLS Policies</td>
+                  <td><span class="badge badge-ok">Implemented (Migration)</span></td>
+                  <td><code>backend/app/database/models/*.py</code>, <code>backend/alembic/versions/97a840c08f78_create_core_database_schema.py</code></td>
+                </tr>
+                <tr>
+                  <td>Frontend UI Component Library</td>
+                  <td><span class="badge badge-partial badge-medium">Scaffolded</span></td>
+                  <td>63 files in <code>frontend/src/components/ui/</code>, Shiki highlighter in <code>src/lib/highlighter.tsx</code>, unused by <code>App.tsx</code></td>
+                </tr>
+                <tr>
+                  <td>Supabase Auth &amp; Backend JWT/RBAC</td>
+                  <td><span class="badge badge-critical">Missing</span></td>
+                  <td><code>@supabase/supabase-js</code> not in <code>package.json</code>; no <code>app/auth/</code> module</td>
+                </tr>
+                <tr>
+                  <td>Corpus Ingestion Pipeline</td>
+                  <td><span class="badge badge-critical">Missing</span></td>
+                  <td>No <code>backend/ingest/</code> directory; <code>data/</code> only contains <code>README.md</code></td>
+                </tr>
+                <tr>
+                  <td>Hybrid Retrieval (pgvector + FTS + RRF) &amp; SQLite Reader</td>
+                  <td><span class="badge badge-critical">Missing</span></td>
+                  <td>No <code>app/retrieval/</code> module; <code>MWI_SQLITE_PATH</code> not in <code>config.py</code></td>
+                </tr>
+                <tr>
+                  <td>PydanticAI Agent, OpenAI LLM &amp; Grounding Validator</td>
+                  <td><span class="badge badge-critical">Missing</span></td>
+                  <td>SDKs installed in <code>pyproject.toml</code>, but no <code>app/assistant/</code> or <code>app/grounding/</code></td>
+                </tr>
+                <tr>
+                  <td>Chat API, Streaming &amp; Investigation UI</td>
+                  <td><span class="badge badge-critical">Missing</span></td>
+                  <td>No <code>app/api/</code> or <code>app/chat/</code>; <code>frontend/src/App.tsx</code> is stock Vite demo</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- SECTION 2 -->
+      <details class="section" id="sec-2" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">2</span> Complete Technology Stack</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <p>
+            Every technology below was verified directly from manifests (<code>backend/pyproject.toml</code>, <code>backend/uv.lock</code>, <code>frontend/package.json</code>, <code>frontend/pnpm-lock.yaml</code>) and source files. Technologies mentioned in documentation but absent from code/manifests (e.g., <code>@supabase/supabase-js</code>, <code>react-router-dom</code>, Vercel AI SDK) are explicitly flagged.
+          </p>
+
+          <div class="filter-bar">
+            <input type="search" class="filter-input" id="techSearch" placeholder="Filter technology stack by name, category, or usage..." />
+            <select class="filter-select" id="techCatFilter">
+              <option value="all">All Categories</option>
+              <option value="Frontend">Frontend</option>
+              <option value="Backend">Backend</option>
+              <option value="Database">Database</option>
+              <option value="AI/ML">AI/ML</option>
+              <option value="Auth">Auth</option>
+              <option value="Build/Dev">Build &amp; Dev Tools</option>
+              <option value="External/Hosting">External &amp; Hosting</option>
+            </select>
+            <span class="filter-count" id="techCount"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table id="techTable">
+              <thead>
+                <tr>
+                  <th>Technology</th>
+                  <th>Version</th>
+                  <th>Category</th>
+                  <th>Purpose</th>
+                  <th>Actual Usage in Codebase</th>
+                  <th>Essential?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-cat="Backend">
+                  <td><strong>Python</strong></td>
+                  <td><code>&gt;=3.12</code> (env: <code>3.14.4</code>)</td>
+                  <td>Backend</td>
+                  <td>Primary backend language</td>
+                  <td>Used in <code>backend/app/</code>, <code>backend/alembic/</code>, <code>backend/tests/</code></td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Backend">
+                  <td><strong>FastAPI</strong></td>
+                  <td><code>0.165.0</code></td>
+                  <td>Backend</td>
+                  <td>ASGI web framework</td>
+                  <td><code>backend/app/main.py</code> (<code>FastAPI</code>, <code>CORSMiddleware</code>, <code>/</code>, <code>/health</code>)</td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Backend">
+                  <td><strong>Uvicorn</strong></td>
+                  <td><code>0.54.0</code></td>
+                  <td>Backend</td>
+                  <td>ASGI server</td>
+                  <td>Installed via <code>pyproject.toml</code>; run command in <code>backend/README.md</code></td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Backend">
+                  <td><strong>Pydantic &amp; pydantic-settings</strong></td>
+                  <td><code>2.14.4</code> / <code>2.16.3</code></td>
+                  <td>Backend</td>
+                  <td>Settings &amp; data validation</td>
+                  <td><code>backend/app/config.py</code> (<code>BaseSettings</code>, <code>computed_field</code>)</td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Database">
+                  <td><strong>SQLAlchemy</strong></td>
+                  <td><code>2.1.9</code></td>
+                  <td>Database</td>
+                  <td>ORM &amp; schema metadata</td>
+                  <td>6 models in <code>backend/app/database/models/</code>; <code>alembic/env.py</code></td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Database">
+                  <td><strong>Alembic</strong></td>
+                  <td><code>1.20.1</code></td>
+                  <td>Database</td>
+                  <td>Database schema migrations</td>
+                  <td><code>backend/alembic/env.py</code> + 1 migration (<code>97a840c08f78</code>)</td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Database">
+                  <td><strong>psycopg[binary]</strong></td>
+                  <td><code>3.3.9</code></td>
+                  <td>Database</td>
+                  <td>PostgreSQL driver</td>
+                  <td>Referenced in <code>alembic/env.py</code> (<code>postgresql+psycopg</code>)</td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Database">
+                  <td><strong>pgvector (Python + Postgres ext)</strong></td>
+                  <td><code>0.5.1</code></td>
+                  <td>Database</td>
+                  <td>Vector column type &amp; similarity index</td>
+                  <td><code>document_chunk.py</code> (<code>Vector(1536)</code>), migration HNSW index</td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Database">
+                  <td><strong>PostgreSQL (Supabase)</strong></td>
+                  <td>Not Verified</td>
+                  <td>Database</td>
+                  <td>Primary relational, FTS &amp; vector DB</td>
+                  <td>Target of Alembic migration; no live connection verified locally</td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Auth">
+                  <td><strong>Supabase Python SDK</strong></td>
+                  <td><code>2.34.1</code></td>
+                  <td>Auth</td>
+                  <td>Supabase DB &amp; Auth client</td>
+                  <td>Installed in <code>pyproject.toml</code>; <strong>not imported anywhere in code</strong></td>
+                  <td><span class="badge badge-neutral">Unused (Planned)</span></td>
+                </tr>
+                <tr data-cat="AI/ML">
+                  <td><strong>OpenAI Python SDK</strong></td>
+                  <td><code>3.59.0</code></td>
+                  <td>AI/ML</td>
+                  <td>LLM &amp; embedding API client</td>
+                  <td>Installed in <code>pyproject.toml</code>; <strong>not imported anywhere in code</strong></td>
+                  <td><span class="badge badge-neutral">Unused (Planned)</span></td>
+                </tr>
+                <tr data-cat="AI/ML">
+                  <td><strong>PydanticAI</strong></td>
+                  <td><code>2.74.0</code></td>
+                  <td>AI/ML</td>
+                  <td>Typed AI agent framework</td>
+                  <td>Installed in <code>pyproject.toml</code>; <strong>not imported anywhere in code</strong></td>
+                  <td><span class="badge badge-neutral">Unused (Planned)</span></td>
+                </tr>
+                <tr data-cat="Backend">
+                  <td><strong>httpx</strong></td>
+                  <td><code>0.28.1</code></td>
+                  <td>Backend</td>
+                  <td>Async HTTP client</td>
+                  <td>Installed in <code>pyproject.toml</code>; <strong>not imported in app code</strong></td>
+                  <td><span class="badge badge-low">Optional / Planned</span></td>
+                </tr>
+                <tr data-cat="Backend">
+                  <td><strong>structlog</strong></td>
+                  <td><code>26.1.0</code></td>
+                  <td>Backend</td>
+                  <td>Structured logging</td>
+                  <td>Installed in <code>pyproject.toml</code>; <strong>not imported in app code</strong></td>
+                  <td><span class="badge badge-low">Optional / Planned</span></td>
+                </tr>
+                <tr data-cat="Build/Dev">
+                  <td><strong>uv / pytest / ruff / ipykernel</strong></td>
+                  <td><code>0.13.12</code> / <code>9.2.0</code> / <code>0.17.6</code> / <code>7.4.0</code></td>
+                  <td>Build &amp; Dev Tools</td>
+                  <td>Pkg mgr, testing, linting, notebooks</td>
+                  <td><code>uv.lock</code>, <code>backend/tests/</code>, <code>ruff check</code></td>
+                  <td><span class="badge badge-ok">Essential (Dev)</span></td>
+                </tr>
+                <tr data-cat="Frontend">
+                  <td><strong>TypeScript</strong></td>
+                  <td><code>~7.0.2</code></td>
+                  <td>Frontend</td>
+                  <td>Static typing</td>
+                  <td><code>frontend/tsconfig*.json</code>, <code>src/**/*.ts(x)</code></td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Frontend">
+                  <td><strong>React &amp; React DOM</strong></td>
+                  <td><code>19.3.1</code></td>
+                  <td>Frontend</td>
+                  <td>UI library</td>
+                  <td><code>src/main.tsx</code>, <code>src/App.tsx</code>, 63 <code>components/ui/*</code></td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Frontend">
+                  <td><strong>Vite &amp; @vitejs/plugin-react</strong></td>
+                  <td><code>8.4.0</code> / <code>6.3.0</code></td>
+                  <td>Frontend</td>
+                  <td>Bundler &amp; dev server</td>
+                  <td><code>frontend/vite.config.ts</code></td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Frontend">
+                  <td><strong>Tailwind CSS &amp; @tailwindcss/vite</strong></td>
+                  <td><code>4.3.5</code></td>
+                  <td>Frontend</td>
+                  <td>Utility-first CSS</td>
+                  <td><code>src/index.css</code> (<code>@import "tailwindcss";</code>)</td>
+                  <td><span class="badge badge-ok">Essential</span></td>
+                </tr>
+                <tr data-cat="Frontend">
+                  <td><strong>shadcn/ui (radix-ui, @base-ui/react, lucide-react)</strong></td>
+                  <td><code>4.23.1</code> / <code>1.8.1</code> / <code>1.9.0</code> / <code>1.85.0</code></td>
+                  <td>Frontend</td>
+                  <td>UI component primitives</td>
+                  <td>63 files in <code>src/components/ui/</code>; none rendered in <code>App.tsx</code></td>
+                  <td><span class="badge badge-low">Installed / Unwired</span></td>
+                </tr>
+                <tr data-cat="Frontend">
+                  <td><strong>Shiki</strong></td>
+                  <td><code>4.6.0</code></td>
+                  <td>Frontend</td>
+                  <td>Syntax highlighting</td>
+                  <td><code>src/lib/highlighter.tsx</code>, <code>src/hooks/use-highlighted-code.ts</code>, <code>code-block.tsx</code></td>
+                  <td><span class="badge badge-low">Optional / Unwired</span></td>
+                </tr>
+                <tr data-cat="Build/Dev">
+                  <td><strong>pnpm &amp; oxlint</strong></td>
+                  <td><code>12.25.1</code> / <code>1.94.0</code></td>
+                  <td>Build &amp; Dev Tools</td>
+                  <td>Node pkg mgr &amp; fast linter</td>
+                  <td><code>pnpm-lock.yaml</code>, <code>.npmrc</code>, <code>.oxlintrc.json</code></td>
+                  <td><span class="badge badge-ok">Essential (Dev)</span></td>
+                </tr>
+                <tr data-cat="External/Hosting">
+                  <td><strong>Railway</strong></td>
+                  <td>N/A</td>
+                  <td>External &amp; Hosting</td>
+                  <td>Target cloud hosting</td>
+                  <td>Documented in <code>AGENTS.md</code> &amp; <code>docs/architecture.md</code>; no config files</td>
+                  <td><span class="badge badge-neutral">Not Configured</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- SECTION 3 -->
+      <details class="section" id="sec-3" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">3</span> Complete API Inventory</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <div class="filter-bar">
+            <input type="search" class="filter-input" id="apiSearch" placeholder="Search APIs by name, endpoint, method, or location..." />
+            <span class="filter-count" id="apiCount"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table id="apiTable">
+              <thead>
+                <tr>
+                  <th>API / Service</th>
+                  <th>Provider</th>
+                  <th>Type</th>
+                  <th>Endpoint / Base URL</th>
+                  <th>Methods</th>
+                  <th>Purpose</th>
+                  <th>Auth</th>
+                  <th>Request / Response</th>
+                  <th>Usage Location</th>
+                  <th>Dependency</th>
+                  <th>Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>SudoMakeMeCoffee Root</strong></td>
+                  <td>Internal (FastAPI)</td>
+                  <td>REST (JSON)</td>
+                  <td><code>/</code></td>
+                  <td><code>GET</code></td>
+                  <td>Service metadata &amp; discovery links</td>
+                  <td>None</td>
+                  <td>Req: none<br/>Res: <code>{"message","docs","health"}</code></td>
+                  <td><code>backend/app/main.py:root()</code></td>
+                  <td>Optional</td>
+                  <td>Self-hosted</td>
+                </tr>
+                <tr>
+                  <td><strong>SudoMakeMeCoffee Health</strong></td>
+                  <td>Internal (FastAPI)</td>
+                  <td>REST (JSON)</td>
+                  <td><code>/health</code></td>
+                  <td><code>GET</code></td>
+                  <td>Liveness / health check</td>
+                  <td>None</td>
+                  <td>Req: none<br/>Res: <code>{"status": "ok"}</code></td>
+                  <td><code>backend/app/main.py:health()</code></td>
+                  <td>Critical (Ops)</td>
+                  <td>Self-hosted</td>
+                </tr>
+                <tr>
+                  <td><strong>OpenAI API (Configured)</strong></td>
+                  <td>OpenAI</td>
+                  <td>SDK / REST</td>
+                  <td>Configured via <code>OPENAI_API_KEY</code></td>
+                  <td><code>POST</code> (planned)</td>
+                  <td>LLM reasoning &amp; <code>text-embedding-3-small</code></td>
+                  <td>Bearer API Key</td>
+                  <td>Not implemented</td>
+                  <td><code>backend/app/config.py</code> (unused in runtime)</td>
+                  <td>Critical (Planned)</td>
+                  <td>Usage-based (Paid)</td>
+                </tr>
+                <tr>
+                  <td><strong>Supabase Auth &amp; REST (Configured)</strong></td>
+                  <td>Supabase</td>
+                  <td>SDK / REST</td>
+                  <td><code>SUPABASE_URL</code></td>
+                  <td><code>GET/POST</code> (planned)</td>
+                  <td>Employee auth &amp; Postgres access</td>
+                  <td>Anon / Service Role Key</td>
+                  <td>Not implemented</td>
+                  <td><code>backend/app/config.py</code> (unused in runtime)</td>
+                  <td>Critical (Planned)</td>
+                  <td>Free tier / Paid</td>
+                </tr>
+                <tr>
+                  <td><strong>Chat &amp; Streaming API (Planned)</strong></td>
+                  <td>Internal (FastAPI)</td>
+                  <td>REST / Stream</td>
+                  <td><code>/chat/stream</code> (documented)</td>
+                  <td><code>POST</code></td>
+                  <td>Investigation chat &amp; citations</td>
+                  <td>Supabase Bearer JWT</td>
+                  <td>Not implemented</td>
+                  <td>Documented in <code>docs/architecture.md</code> only</td>
+                  <td>Critical (Planned)</td>
+                  <td>Self-hosted</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>API Integration Breakdown</h3>
+          <ul>
+            <li><strong>Frontend-called APIs:</strong> <strong>None.</strong> <code>grep</code> across <code>frontend/src/</code> confirms zero <code>fetch()</code> calls, zero HTTP clients, and zero Supabase client calls.</li>
+            <li><strong>Backend-called External APIs:</strong> <strong>None active.</strong> Only <code>Settings</code> fields exist in <code>backend/app/config.py</code>.</li>
+            <li><strong>Rate Limiting, Fallbacks &amp; Error Handling:</strong> No rate limiting middleware, retry policies, or fallback providers exist in <code>backend/app/main.py</code>.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- SECTION 4 -->
+      <details class="section" id="sec-4" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">4</span> AI Models &amp; AI Integration Audit</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <div class="callout callout-info">
+            <strong>Key Finding:</strong> Zero AI inference, embedding generation, or agent execution is currently implemented in code. However, AI SDKs are installed, embedding dimensions are baked into the database schema, and a complete PydanticAI + OpenAI RAG architecture is specified in documentation.
+          </div>
+
+          <h3>1. Actually Implemented AI Functionality</h3>
+          <ul>
+            <li><strong>Database Vector Schema Only:</strong> <code>DocumentChunk.embedding</code> is defined as <code>Vector(1536)</code> in <code>backend/app/database/models/document_chunk.py</code> and created with an HNSW cosine index (<code>vector_cosine_ops</code>) in <code>backend/alembic/versions/97a840c08f78_create_core_database_schema.py</code>. No code writes to or queries this column yet.</li>
+          </ul>
+
+          <h3>2. Configured but Unused AI Functionality</h3>
+          <ul>
+            <li><strong>Embedding Model Config:</strong> <code>backend/app/config.py</code> defines <code>openai_api_key: str</code>, <code>openai_embedding_model: str = "text-embedding-3-small"</code>, and <code>openai_embedding_dimensions: int = 1536</code>.</li>
+            <li><strong>Provider:</strong> OpenAI (proprietary, cloud API, usage-based paid).</li>
+            <li><strong>Context / Constraints:</strong> 1536 dimensions matches the <code>Vector(1536)</code> column in Postgres. No chat/reasoning model name (e.g., <code>gpt-4o</code>, <code>gpt-4.1</code>, <code>o3</code>) is configured anywhere in <code>config.py</code>.</li>
+          </ul>
+
+          <h3>3. Dependencies Installed but Not Actively Used</h3>
+          <ul>
+            <li><code>openai==3.59.0</code> (<code>backend/pyproject.toml</code>) — Not imported.</li>
+            <li><code>pydantic-ai==2.74.0</code> (and transitive <code>anthropic==2.14.0</code>, <code>google-genai==2.34.0</code>, <code>fastmcp-slim==4.2.6</code>, <code>mcp==2.3.0</code>, <code>tiktoken==0.14.0</code>) — Not imported.</li>
+            <li>Frontend UI primitives in <code>frontend/src/components/ui/</code> include AI chat/agent display components (<code>bubble.tsx</code>, <code>message.tsx</code>, <code>message-scroller.tsx</code>, <code>trace.tsx</code>, <code>questionnaire.tsx</code>, <code>attachment.tsx</code>, <code>code-block.tsx</code>) — None are imported in <code>App.tsx</code>.</li>
+          </ul>
+
+          <h3>4. AI Features Mentioned in Documentation (Not Implemented)</h3>
+          <ul>
+            <li><strong>LLM &amp; Agent Orchestration:</strong> PydanticAI agent (<code>app/assistant/agent.py</code>) with <code>InvestigationAgentDeps</code>, structured <code>InvestigationAnswer</code> output, and <code>instructions.md</code> enforcing INR currency, UTC timestamps, and strict dataset grounding.</li>
+            <li><strong>Hybrid RAG:</strong> Semantic search (<code>pgvector</code>) + Postgres full-text search (<code>tsvector</code>) fused via Reciprocal Rank Fusion (RRF) in Python.</li>
+            <li><strong>Bounded Tool Calling:</strong> Read-only SQLite tools (<code>lookup_creator</code>, <code>query_transactions</code>, <code>query_payouts</code>, <code>lookup_employee</code>, <code>execute_readonly_select</code>) with AST mutation blocking.</li>
+            <li><strong>Grounding Validator:</strong> <code>app/grounding/validator.py</code> verifying every inline citation against retrieved chunks/rows.</li>
+            <li><strong>Multimodal / Image / Audio:</strong> None implemented and none planned.</li>
+            <li><strong>Can the application function without AI?</strong> Currently, the running server only serves <code>/</code> and <code>/health</code> without calling OpenAI (though <code>OPENAI_API_KEY</code> is required at boot by <code>Settings</code>). As a product, MWI Intelligence Copilot cannot function without an LLM + embedding model.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- SECTION 5 -->
+      <details class="section" id="sec-5" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">5</span> Complete Library &amp; Dependency Audit</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <p>
+            Inspected <code>backend/pyproject.toml</code> (13 direct runtime deps, 3 dev deps, 143 resolved packages in <code>uv.lock</code>) and <code>frontend/package.json</code> (23 direct runtime deps, 10 dev deps, 435 resolved packages in <code>pnpm-lock.yaml</code>).
+          </p>
+
+          <div class="filter-bar">
+            <input type="search" class="filter-input" id="depSearch" placeholder="Search dependencies by library, scope, or status..." />
+            <select class="filter-select" id="depScopeFilter">
+              <option value="all">All Scopes</option>
+              <option value="Backend">Backend</option>
+              <option value="Backend Dev">Backend Dev</option>
+              <option value="Frontend">Frontend</option>
+              <option value="Frontend Dev">Frontend Dev</option>
+            </select>
+            <span class="filter-count" id="depCount"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table id="depTable">
+              <thead>
+                <tr>
+                  <th>Library</th>
+                  <th>Version</th>
+                  <th>Category / Scope</th>
+                  <th>Purpose</th>
+                  <th>Actual Usage</th>
+                  <th>Alternatives / Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-scope="Backend"><td><code>fastapi</code></td><td><code>0.165.0</code></td><td>Backend</td><td>Web framework</td><td>Active in <code>app/main.py</code></td><td>Litestar, Starlette</td></tr>
+                <tr data-scope="Backend"><td><code>uvicorn</code></td><td><code>0.54.0</code></td><td>Backend</td><td>ASGI server</td><td>CLI entrypoint (not imported)</td><td>Hypercorn, Granian</td></tr>
+                <tr data-scope="Backend"><td><code>pydantic</code></td><td><code>2.14.4</code></td><td>Backend</td><td>Validation</td><td><code>computed_field</code> in <code>config.py</code></td><td>Stdlib dataclasses (less validation)</td></tr>
+                <tr data-scope="Backend"><td><code>pydantic-settings</code></td><td><code>2.16.3</code></td><td>Backend</td><td>Env config</td><td><code>Settings</code> in <code>config.py</code></td><td><code>environ-config</code>, dynaconf</td></tr>
+                <tr data-scope="Backend"><td><code>sqlalchemy</code></td><td><code>2.1.9</code></td><td>Backend</td><td>ORM / metadata</td><td>6 models in <code>app/database/models/</code></td><td>SQLModel, raw psycopg</td></tr>
+                <tr data-scope="Backend"><td><code>alembic</code></td><td><code>1.20.1</code></td><td>Backend</td><td>DB migrations</td><td><code>alembic/env.py</code> + 1 migration</td><td>Raw SQL migrations</td></tr>
+                <tr data-scope="Backend"><td><code>psycopg[binary]</code></td><td><code>3.3.9</code></td><td>Backend</td><td>Postgres driver</td><td>Used by Alembic URL scheme</td><td><code>asyncpg</code> (for async runtime)</td></tr>
+                <tr data-scope="Backend"><td><code>pgvector</code></td><td><code>0.5.1</code></td><td>Backend</td><td>Vector SQLAlchemy type</td><td><code>DocumentChunk.embedding</code></td><td>Raw SQL vector casts</td></tr>
+                <tr data-scope="Backend"><td><code>openai</code></td><td><code>3.59.0</code></td><td>Backend</td><td>OpenAI API SDK</td><td><span class="badge badge-neutral">Unused</span></td><td>LiteLLM, raw <code>httpx</code></td></tr>
+                <tr data-scope="Backend"><td><code>pydantic-ai</code></td><td><code>2.74.0</code></td><td>Backend</td><td>AI agent framework</td><td><span class="badge badge-neutral">Unused</span> (pulls anthropic/google-genai/mcp)</td><td><code>pydantic-ai-slim[openai]</code></td></tr>
+                <tr data-scope="Backend"><td><code>supabase</code></td><td><code>2.34.1</code></td><td>Backend</td><td>Supabase client</td><td><span class="badge badge-neutral">Unused</span></td><td>Direct <code>psycopg</code> + JWT verification</td></tr>
+                <tr data-scope="Backend"><td><code>httpx</code></td><td><code>0.28.1</code></td><td>Backend</td><td>HTTP client</td><td><span class="badge badge-neutral">Unused</span></td><td><code>aiohttp</code></td></tr>
+                <tr data-scope="Backend"><td><code>structlog</code></td><td><code>26.1.0</code></td><td>Backend</td><td>Structured logging</td><td><span class="badge badge-neutral">Unused</span></td><td>Stdlib <code>logging</code> + JSON formatter</td></tr>
+                <tr data-scope="Backend Dev"><td><code>pytest</code> / <code>ruff</code> / <code>ipykernel</code></td><td><code>9.2.0</code> / <code>0.17.6</code> / <code>7.4.0</code></td><td>Backend Dev</td><td>Test, lint, Jupyter</td><td><code>pytest</code> &amp; <code>ruff</code> active; <code>ipykernel</code> optional</td><td><code>unittest</code>, <code>flake8</code></td></tr>
+
+                <tr data-scope="Frontend"><td><code>react</code> / <code>react-dom</code></td><td><code>^19.3.1</code></td><td>Frontend</td><td>UI runtime</td><td>Active in <code>main.tsx</code>, <code>App.tsx</code>, UI</td><td>Preact, Solid</td></tr>
+                <tr data-scope="Frontend"><td><code>@base-ui/react</code> &amp; <code>radix-ui</code></td><td><code>^1.9.0</code> / <code>^1.8.1</code></td><td>Frontend</td><td>Headless UI primitives</td><td>Used across <code>src/components/ui/</code></td><td><strong>Duplicate headless libs</strong></td></tr>
+                <tr data-scope="Frontend"><td><code>shadcn</code> / <code>@shadcn/react</code></td><td><code>^4.23.1</code> / <code>^0.3.1</code></td><td>Frontend</td><td>Component CLI/helpers</td><td><code>shadcn/tailwind.css</code> in <code>index.css</code></td><td>CLI can be devDep</td></tr>
+                <tr data-scope="Frontend"><td><code>cn</code></td><td><code>^0.5.2</code></td><td>Frontend</td><td>Classname merge</td><td>Re-exported in <code>src/lib/utils.ts</code></td><td><code>clsx</code> + <code>tailwind-merge</code></td></tr>
+                <tr data-scope="Frontend"><td><code>class-variance-authority</code></td><td><code>^0.7.1</code></td><td>Frontend</td><td>Variant styling</td><td>Used in <code>button.tsx</code>, <code>badge.tsx</code>, etc.</td><td>Manual clsx maps</td></tr>
+                <tr data-scope="Frontend"><td><code>lucide-react</code></td><td><code>^1.85.0</code></td><td>Frontend</td><td>SVG icons</td><td>Used in <code>src/components/ui/*</code></td><td>Heroicons, Tabler</td></tr>
+                <tr data-scope="Frontend"><td><code>shiki</code></td><td><code>^4.6.0</code></td><td>Frontend</td><td>Code syntax highlighting</td><td><code>src/lib/highlighter.tsx</code> (unwired)</td><td>Prism, highlight.js</td></tr>
+                <tr data-scope="Frontend"><td><code>recharts</code></td><td><code>3.8.0</code></td><td>Frontend</td><td>Charts</td><td><code>src/components/ui/chart.tsx</code> (unwired)</td><td>Remove if unused</td></tr>
+                <tr data-scope="Frontend"><td><code>date-fns</code></td><td><code>^4.4.0</code></td><td>Frontend</td><td>Date utilities</td><td><code>calendar.tsx</code> (violates <code>frontend/AGENTS.md</code> note)</td><td>Native <code>Intl.DateTimeFormat</code></td></tr>
+                <tr data-scope="Frontend"><td><code>cmdk</code>, <code>embla-carousel-react</code>, <code>input-otp</code>, <code>next-themes</code>, <code>react-day-picker</code>, <code>react-resizable-panels</code>, <code>sonner</code>, <code>vaul</code>, <code>tw-animate-css</code>, <code>@fontsource-variable/geist</code></td><td>Various</td><td>Frontend</td><td>All-in shadcn component deps</td><td>Installed via <code>shadcn add --all</code>; mostly unused</td><td>Prune unused components</td></tr>
+                <tr data-scope="Frontend Dev"><td><code>vite</code>, <code>@vitejs/plugin-react</code>, <code>tailwindcss</code>, <code>@tailwindcss/vite</code>, <code>typescript</code>, <code>oxlint</code>, <code>@types/*</code></td><td><code>8.4.0</code> / <code>6.3.0</code> / <code>4.3.5</code> / <code>~7.0.2</code> / <code>1.94.0</code></td><td>Frontend Dev</td><td>Build, CSS, TS, lint</td><td>Active in build &amp; lint scripts</td><td>ESLint, Rolldown</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Dependency Observations</h3>
+          <ul>
+            <li><strong>Bloat from <code>shadcn add --all</code>:</strong> <code>docs/guides/frontend-setup.md</code> ran <code>shadcn add --all --yes</code>, pulling in <code>recharts</code>, <code>embla-carousel-react</code>, <code>input-otp</code>, <code>date-fns</code>, <code>react-day-picker</code>, <code>vaul</code>, and both <code>radix-ui</code> and <code>@base-ui/react</code>.</li>
+            <li><strong>Transitive AI Bloat:</strong> Using meta-package <code>pydantic-ai==2.74.0</code> instead of <code>pydantic-ai-slim[openai]</code> installs <code>anthropic</code>, <code>google-genai</code>, <code>mcp</code>, and <code>fastmcp-slim</code> even though only OpenAI is configured.</li>
+            <li><strong>Missing Declared Stack Packages:</strong> <code>@supabase/supabase-js</code> and <code>react-router-dom</code> (both mandated in <code>frontend/AGENTS.md</code>) are not installed yet.</li>
+            <li><strong>Supply-Chain Policy:</strong> Both <code>uv</code> (<code>exclude-newer = "7 days"</code>) and <code>pnpm</code> (<code>minimum-release-age=10080</code>) enforce a 7-day package release quarantine.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- SECTION 6 -->
+      <details class="section" id="sec-6" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">6</span> Database &amp; Data Flow Architecture</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <p>
+            The project defines a PostgreSQL schema (targeting Supabase Postgres with <code>pgvector</code>) via SQLAlchemy 2.x models and Alembic, plus a planned read-only SQLite operational database (<code>mwi_enterprise.db</code>, not present in the repo).
+          </p>
+
+          <h3>Database Schema &amp; Tables (<code>backend/app/database/models/</code>)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Table</th>
+                  <th>Primary Key</th>
+                  <th>Key Columns &amp; Constraints</th>
+                  <th>Indexes</th>
+                  <th>RLS Policy (<code>authenticated</code>)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>users</code></td>
+                  <td><code>id</code> (UUID, mirrors <code>auth.users.id</code>)</td>
+                  <td><code>employee_id</code> (unique), <code>email</code> (unique), <code>department</code>, <code>created_at</code></td>
+                  <td><code>ix_users_department</code></td>
+                  <td><code>auth.uid() = id</code></td>
+                </tr>
+                <tr>
+                  <td><code>chat_threads</code></td>
+                  <td><code>id</code> (UUID)</td>
+                  <td><code>user_id</code> (FK &rarr; <code>users.id</code> CASCADE), <code>title</code>, <code>created_at</code>, <code>updated_at</code></td>
+                  <td><code>ix_chat_threads_user_created_at</code></td>
+                  <td><code>user_id = auth.uid()</code></td>
+                </tr>
+                <tr>
+                  <td><code>chat_messages</code></td>
+                  <td><code>id</code> (UUID)</td>
+                  <td><code>thread_id</code> (FK CASCADE), <code>position</code>, <code>role</code> (<code>'user'|'assistant'</code>), <code>content</code>, <code>message_data</code> (JSONB), unique <code>(thread_id, position)</code></td>
+                  <td><code>ix_chat_messages_thread_created_at</code></td>
+                  <td>Owner of parent <code>chat_threads</code></td>
+                </tr>
+                <tr>
+                  <td><code>source_documents</code></td>
+                  <td><code>id</code> (UUID)</td>
+                  <td><code>source_type</code> (<code>DOC|LOG|EMAIL|SLACK</code>), <code>source_ref</code>, <code>display_name</code>, <code>sha256</code>, <code>department_acl</code> (JSONB), <code>metadata</code> (JSONB), unique <code>(source_type, source_ref)</code></td>
+                  <td><code>ix_source_documents_department_acl</code> (GIN)</td>
+                  <td><code>department_acl ? (auth.jwt() -&gt; 'app_metadata' -&gt;&gt; 'department')</code></td>
+                </tr>
+                <tr>
+                  <td><code>document_chunks</code></td>
+                  <td><code>id</code> (UUID)</td>
+                  <td><code>document_id</code> (FK CASCADE), <code>chunk_index</code>, <code>source_ref</code>, <code>chunk_text</code>, <code>embedding</code> (<code>Vector(1536)</code>), <code>search_vector</code> (computed <code>TSVECTOR</code>), <code>metadata</code> (JSONB)</td>
+                  <td><code>ix_document_chunks_document_source_ref</code>, GIN on <code>search_vector</code>, HNSW (<code>vector_cosine_ops</code>) on <code>embedding</code></td>
+                  <td>Parent <code>source_documents.department_acl</code> check</td>
+                </tr>
+                <tr>
+                  <td><code>message_citations</code></td>
+                  <td><code>id</code> (UUID)</td>
+                  <td><code>message_id</code> (FK CASCADE), <code>document_chunk_id</code> (FK SET NULL), <code>position</code>, <code>source_type</code> (<code>DOC|SQL|LOG|EMAIL|SLACK</code>), <code>source_ref</code>, <code>verbatim_excerpt</code></td>
+                  <td>Unique <code>(message_id, position)</code></td>
+                  <td>Owner of parent <code>chat_messages</code> &rarr; <code>chat_threads</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Connection Mechanism, Pooling &amp; CRUD</h3>
+          <ul>
+            <li><strong>Alembic Connection:</strong> <code>backend/alembic/env.py</code> rewrites <code>postgres://</code> or <code>postgresql://</code> to <code>postgresql+psycopg://</code> and uses <code>pool.NullPool</code> for migrations.</li>
+            <li><strong>Application Runtime DB Engine:</strong> <strong>Not implemented.</strong> There is no SQLAlchemy <code>Engine</code> / <code>AsyncEngine</code>, session factory, CRUD repository, or Supabase client wrapper in <code>backend/app/</code>.</li>
+            <li><strong>Backup &amp; Recovery:</strong> Managed by Supabase (Not Verified — no backup scripts or IaC in repo).</li>
+          </ul>
+
+          <div class="diagram-box">
+            <div class="diagram-title">Entity-Relationship Diagram (Implemented Migration 97a840c08f78)</div>
+            <pre class="mermaid">
+erDiagram
+    users ||--o{ chat_threads : "owns"
+    chat_threads ||--o{ chat_messages : "contains"
+    chat_messages ||--o{ message_citations : "cites"
+    source_documents ||--o{ document_chunks : "split into"
+    document_chunks ||--o{ message_citations : "referenced by"
+
+    users {
+        uuid id PK
+        string employee_id UK
+        string email UK
+        string department
+        timestamptz created_at
+    }
+    chat_threads {
+        uuid id PK
+        uuid user_id FK
+        string title
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    chat_messages {
+        uuid id PK
+        uuid thread_id FK
+        int position
+        string role
+        text content
+        jsonb message_data
+    }
+    source_documents {
+        uuid id PK
+        string source_type
+        string source_ref
+        string display_name
+        string sha256
+        jsonb department_acl
+        jsonb metadata
+    }
+    document_chunks {
+        uuid id PK
+        uuid document_id FK
+        int chunk_index
+        string source_ref
+        text chunk_text
+        vector embedding_1536
+        tsvector search_vector
+        jsonb metadata
+    }
+    message_citations {
+        uuid id PK
+        uuid message_id FK
+        uuid document_chunk_id FK
+        int position
+        string source_type
+        string source_ref
+        text verbatim_excerpt
+    }
+            </pre>
+          </div>
+        </div>
+      </details>
+
+      <!-- SECTION 7 -->
+      <details class="section" id="sec-7" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">7</span> Authentication &amp; Security Audit</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <h3>Verified Security Controls</h3>
+          <ul>
+            <li><strong>Row-Level Security (RLS):</strong> Migration <code>97a840c08f78</code> enables RLS on all 6 tables, grants <code>SELECT</code> only to <code>authenticated</code>, and reads department claims from <code>auth.jwt() -&gt; 'app_metadata' -&gt;&gt; 'department'</code> (not user-editable <code>user_metadata</code>).</li>
+            <li><strong>CORS Configuration:</strong> <code>backend/app/main.py</code> configures <code>CORSMiddleware</code> from <code>settings.cors_origins</code> (defaults to <code>http://localhost:5173</code>).</li>
+            <li><strong>Secret Exclusion:</strong> <code>.gitignore</code> excludes <code>.env</code> and <code>.env.*</code> (except <code>!.env.example</code>).</li>
+            <li><strong>Supply-Chain Quarantine:</strong> 7-day release age policy in <code>pyproject.toml</code> and <code>.npmrc</code>.</li>
+          </ul>
+
+          <h3>Identified Security Gaps &amp; Risks</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Finding</th>
+                  <th>Severity</th>
+                  <th>Details &amp; Evidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>No Authentication / JWT Verification Implemented</td>
+                  <td><span class="badge badge-critical">Critical</span></td>
+                  <td>No <code>app/auth/</code> module exists in backend; no <code>@supabase/supabase-js</code> in frontend. Any future routes added without auth middleware would be unauthenticated.</td>
+                </tr>
+                <tr>
+                  <td>No RBAC Enforcement in Application Layer</td>
+                  <td><span class="badge badge-high">High</span></td>
+                  <td>RLS exists in Postgres for <code>authenticated</code> role, but backend plans to use <code>service_role</code> (which bypasses RLS). Application-level department filtering is not yet built.</td>
+                </tr>
+                <tr>
+                  <td>Permissive CORS Methods &amp; Headers</td>
+                  <td><span class="badge badge-medium">Medium</span></td>
+                  <td><code>main.py</code> sets <code>allow_methods=["*"]</code> and <code>allow_headers=["*"]</code> with <code>allow_credentials=True</code>.</td>
+                </tr>
+                <tr>
+                  <td>Missing Security Headers &amp; Rate Limiting</td>
+                  <td><span class="badge badge-medium">Medium</span></td>
+                  <td>No rate limiting, CSP, HSTS, or security headers middleware configured.</td>
+                </tr>
+                <tr>
+                  <td>OpenAPI Docs Exposed by Default</td>
+                  <td><span class="badge badge-low">Low</span></td>
+                  <td><code>/docs</code> and <code>/openapi.json</code> are enabled unconditionally in <code>FastAPI</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- SECTION 8 -->
+      <details class="section" id="sec-8" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">8</span> Complete Application Architecture</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <p>
+            The diagrams below distinguish the <strong>current implemented state</strong> (solid) from the <strong>planned target architecture</strong> (dashed) documented in <code>docs/architecture.md</code>.
+          </p>
+
+          <div class="diagram-box">
+            <div class="diagram-title">Current Implemented Architecture vs. Planned Components</div>
+            <pre class="mermaid">
+flowchart LR
+    User["User Browser"] --> FE["Frontend: Vite + React 19<br/>(Stock App.tsx + 63 unwired shadcn/ui)"]
+    User -.->|"Planned: Auth"| SupaAuth["Supabase Auth (Not Wired)"]
+    FE -.->|"Planned: Bearer JWT + SSE/JSON"| BE["Backend: FastAPI<br/>(GET / and GET /health only)"]
+    BE --> Config["app/config.py<br/>Pydantic Settings"]
+    BE -.->|"Planned: Hybrid RAG + Persistence"| SupaDB["Supabase Postgres + pgvector<br/>(Schema &amp; RLS in Alembic Migration)"]
+    BE -.->|"Planned: Read-Only SQL"| SQLite["mwi_enterprise.db<br/>(Not in Repo)"]
+    BE -.->|"Planned: PydanticAI"| OpenAI["OpenAI LLM &amp; Embeddings<br/>(SDK Installed, Unused)"]
+            </pre>
+          </div>
+        </div>
+      </details>
+
+      <!-- SECTION 9 -->
+      <details class="section" id="sec-9" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">9</span> Feature-to-Code Mapping</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Frontend</th>
+                  <th>Backend Route</th>
+                  <th>DB / External / AI</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>API Root &amp; Health Check</td>
+                  <td>None</td>
+                  <td><code>GET /</code>, <code>GET /health</code> (<code>backend/app/main.py</code>)</td>
+                  <td>None</td>
+                  <td><span class="badge badge-ok">Implemented</span></td>
+                </tr>
+                <tr>
+                  <td>Backend Env Configuration</td>
+                  <td>N/A</td>
+                  <td><code>Settings</code> (<code>backend/app/config.py</code>)</td>
+                  <td>Reads <code>.env</code> / process env</td>
+                  <td><span class="badge badge-ok">Implemented</span></td>
+                </tr>
+                <tr>
+                  <td>Core Data Schema &amp; RLS</td>
+                  <td>N/A</td>
+                  <td>N/A (Migration only)</td>
+                  <td><code>alembic/versions/97a840c08f78...py</code>, 6 models</td>
+                  <td><span class="badge badge-ok">Schema Ready</span></td>
+                </tr>
+                <tr>
+                  <td>Code Syntax Highlighting UI</td>
+                  <td><code>code-block.tsx</code>, <code>highlighter.tsx</code>, <code>use-highlighted-code.ts</code></td>
+                  <td>None</td>
+                  <td>Shiki (client-side)</td>
+                  <td><span class="badge badge-medium">Unwired</span></td>
+                </tr>
+                <tr>
+                  <td>Employee Email Sign-In</td>
+                  <td>Missing</td>
+                  <td>Missing</td>
+                  <td>Supabase Auth (planned)</td>
+                  <td><span class="badge badge-critical">Missing</span></td>
+                </tr>
+                <tr>
+                  <td>Natural-Language Investigation Chat</td>
+                  <td>Missing</td>
+                  <td>Missing</td>
+                  <td>OpenAI + PydanticAI + pgvector + SQLite (planned)</td>
+                  <td><span class="badge badge-critical">Missing</span></td>
+                </tr>
+                <tr>
+                  <td>Corpus Ingestion</td>
+                  <td>N/A</td>
+                  <td>Missing</td>
+                  <td>OpenAI Embeddings + Postgres (planned)</td>
+                  <td><span class="badge badge-critical">Missing</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- SECTION 10 -->
+      <details class="section" id="sec-10" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">10</span> Performance &amp; Scalability</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <h3>Observed Measurements</h3>
+          <ul>
+            <li><strong>Backend Tests:</strong> <code>pytest -v</code> executed 6 unit tests in <strong>2.02s</strong> (no DB or network I/O).</li>
+            <li><strong>Frontend Linting:</strong> <code>oxlint</code> scanned 70 files in <strong>107ms</strong> (0 errors, 16 warnings).</li>
+            <li><strong>Frontend Type-Check:</strong> <code>tsc -b --noEmit</code> completed with 0 errors.</li>
+            <li><strong>Application Runtime Throughput / Latency:</strong> <strong>Not Verified</strong> (no business endpoints or DB queries exist to benchmark).</li>
+          </ul>
+          <h3>Theoretical Architecture Observations</h3>
+          <ul>
+            <li><strong>Vector &amp; FTS Indexing:</strong> HNSW index on <code>document_chunks.embedding</code> and GIN index on persisted <code>search_vector</code> are well-chosen for low-latency hybrid retrieval at medium scale.</li>
+            <li><strong>Potential Bottlenecks (When Built):</strong> Unbounded <code>pydantic-ai</code> / OpenAI streaming calls, synchronous SQLite access if <code>sqlite3</code> is called directly on the FastAPI event loop instead of <code>aiosqlite</code> or threadpool, and large client bundle size if unused shadcn/ui modules (e.g., <code>recharts</code>, <code>shiki</code>) are bundled eagerly.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- SECTION 11 -->
+      <details class="section" id="sec-11" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">11</span> Deployment &amp; Infrastructure</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <ul>
+            <li><strong>Planned Hosting:</strong> Railway (separate Frontend static SPA service and Backend FastAPI container) + hosted Supabase (Auth + Postgres).</li>
+            <li><strong>Deployment Configs in Repo:</strong> <strong>None.</strong> No <code>Dockerfile</code>, <code>railway.toml</code>, <code>nixpacks.toml</code>, or GitHub Actions CI/CD workflows exist.</li>
+            <li><strong>Build &amp; Run Commands (Verified in manifests):</strong>
+              <ul>
+                <li>Backend: <code>cd backend &amp;&amp; uv sync &amp;&amp; uv run uvicorn app.main:app --reload</code></li>
+                <li>Frontend: <code>cd frontend &amp;&amp; pnpm install &amp;&amp; pnpm build</code> (<code>tsc -b &amp;&amp; vite build</code>)</li>
+              </ul>
+            </li>
+            <li><strong>Operational Costs:</strong> <strong>Not Verified</strong> (no billing/tier manifests). Estimated components: Supabase (Free tier for dev, Pro ~\$25/mo for prod), Railway (usage-based), OpenAI API (pay-per-token).</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- SECTION 12 -->
+      <details class="section" id="sec-12" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">12</span> Project Limitations &amp; Technical Debt</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Limitation / Debt</th>
+                  <th>Severity</th>
+                  <th>Impact</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Core product features unimplemented</td>
+                  <td><span class="badge badge-critical">Critical</span></td>
+                  <td>Application cannot perform investigations, auth, retrieval, or chat.</td>
+                </tr>
+                <tr>
+                  <td>Frontend UI dependency bloat (<code>shadcn add --all</code>)</td>
+                  <td><span class="badge badge-medium">Medium</span></td>
+                  <td>435 resolved packages, duplicate headless libs (<code>radix-ui</code> + <code>@base-ui/react</code>), unused <code>recharts</code>/<code>date-fns</code>/<code>embla-carousel</code>.</td>
+                </tr>
+                <tr>
+                  <td>Missing <code>MWI_SQLITE_PATH</code> in <code>backend/app/config.py</code></td>
+                  <td><span class="badge badge-medium">Medium</span></td>
+                  <td>Config module does not yet match <code>docs/architecture.md</code> or support SQLite mounting.</td>
+                </tr>
+                <tr>
+                  <td>Stale references in <code>docs/guides/backend-setup.md</code> &amp; <code>docs/todos.md</code></td>
+                  <td><span class="badge badge-low">Low</span></td>
+                  <td><code>backend-setup.md</code> still mentions <code>uv run data/download.py</code> ("Sample SEC data"), which does not exist in <code>data/</code>.</td>
+                </tr>
+                <tr>
+                  <td>16 <code>oxlint</code> warnings in scaffolded UI primitives</td>
+                  <td><span class="badge badge-low">Low</span></td>
+                  <td><code>only-export-components</code> and <code>set-state-in-effect</code> warnings in <code>components/ui/*</code> and <code>use-mobile.ts</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- SECTION 13 -->
+      <details class="section" id="sec-13" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">13</span> Recommendations</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <ol>
+            <li><strong>Immediate — Implement Vertical Slice (Auth + Retrieval + Chat):</strong> Build <code>app/auth/</code> (Supabase JWT verification), <code>app/retrieval/</code> (pgvector + FTS + RRF + read-only SQLite), <code>app/assistant/</code> (PydanticAI agent), and wire <code>frontend/src/lib/env.ts</code>, <code>supabase.ts</code>, and <code>api.ts</code>.</li>
+            <li><strong>Trim Unused Dependencies:</strong> Replace <code>pydantic-ai</code> with <code>pydantic-ai-slim[openai]</code> if only OpenAI is used; prune unused <code>components/ui/*</code> and packages (<code>recharts</code>, <code>embla-carousel-react</code>, <code>date-fns</code>, <code>@base-ui/react</code> vs <code>radix-ui</code>) before production builds.</li>
+            <li><strong>Tighten CORS &amp; Add Rate Limiting:</strong> Restrict <code>allow_methods</code> and <code>allow_headers</code> in <code>backend/app/main.py</code> to explicit methods/headers and add rate limiting before exposing AI endpoints.</li>
+            <li><strong>Add <code>.env.example</code> &amp; CI Workflow:</strong> Provide <code>backend/.env.example</code> and <code>frontend/.env.example</code>, and add a GitHub Actions workflow running <code>pytest</code>, <code>ruff</code>, <code>tsc --noEmit</code>, and <code>oxlint</code>.</li>
+            <li><strong>Clean Stale Docs:</strong> Remove the leftover "Sample SEC data" section from <code>docs/guides/backend-setup.md</code> and sync <code>docs/todos.md</code> checkboxes with actual progress.</li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- SECTION 14 -->
+      <details class="section" id="sec-14" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">14</span> Final Technical Inventory</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <ul>
+            <li><strong>Programming Languages:</strong> Python (&gt;=3.12), TypeScript (~7.0.2), SQL (Postgres DDL/RLS), HTML/CSS.</li>
+            <li><strong>Frameworks:</strong> FastAPI (0.165.0), React (19.3.1), Vite (8.4.0), Tailwind CSS (4.3.5), SQLAlchemy (2.1.9), Alembic (1.20.1), PydanticAI (2.74.0, unused).</li>
+            <li><strong>Databases:</strong> PostgreSQL (Supabase, via Alembic migration, not live-verified), SQLite (<code>mwi_enterprise.db</code>, planned/not in repo).</li>
+            <li><strong>Auth Systems:</strong> Supabase Auth (RLS policies defined in SQL migration; runtime auth not implemented).</li>
+            <li><strong>Hosting &amp; Infra:</strong> Railway (documented target only), Supabase (documented target only).</li>
+            <li><strong>Environment Variables (Names Only):</strong>
+              <ul>
+                <li>Backend (<code>backend/app/config.py</code>): <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, <code>SUPABASE_SERVICE_ROLE_KEY</code>, <code>DATABASE_URL</code>, <code>OPENAI_API_KEY</code>, <code>OPENAI_EMBEDDING_MODEL</code>, <code>OPENAI_EMBEDDING_DIMENSIONS</code>, <code>ALLOWED_ORIGINS</code>.</li>
+                <li>Frontend (documented, not yet in code): <code>VITE_API_BASE_URL</code>, <code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_ANON_KEY</code>.</li>
+              </ul>
+            </li>
+            <li><strong>Major Directories:</strong>
+              <ul>
+                <li><code>backend/app/</code> — FastAPI entrypoint, config, SQLAlchemy models.</li>
+                <li><code>backend/alembic/</code> — Database migration environment and initial schema migration.</li>
+                <li><code>backend/tests/</code> — Unit tests for CORS config and citation formatting.</li>
+                <li><code>frontend/src/</code> — Stock Vite React app + 63 shadcn/ui components + Shiki highlighter.</li>
+                <li><code>docs/</code> — Architecture spec, MWI client brief, setup guides, and project TODOs.</li>
+                <li><code>data/</code> — Corpus README (actual dataset payloads gitignored / not present).</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- SECTION 15 -->
+      <details class="section" id="sec-15" open>
+        <summary>
+          <span class="summary-left"><span class="sec-num">15</span> Final Executive Assessment</span>
+          <span class="chevron">&#9660;</span>
+        </summary>
+        <div class="section-body">
+          <div class="score-grid">
+            <div class="score-card">
+              <div class="score-header"><span class="score-title">Architecture (Design)</span><span class="score-num">8/10</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:80%"></div></div>
+              <p class="score-note">Clean separation of SPA, FastAPI, Supabase RLS, hybrid RAG, and read-only SQLite.</p>
+            </div>
+            <div class="score-card">
+              <div class="score-header"><span class="score-title">Code Quality</span><span class="score-num">7/10</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:70%"></div></div>
+              <p class="score-note">Clean typed Python models &amp; config; ruff/pytest/tsc pass cleanly, though minimal app code exists.</p>
+            </div>
+            <div class="score-card">
+              <div class="score-header"><span class="score-title">Functionality</span><span class="score-num">2/10</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:20%"></div></div>
+              <p class="score-note">Only <code>/</code>, <code>/health</code>, DB schema migration, and stock Vite counter exist.</p>
+            </div>
+            <div class="score-card">
+              <div class="score-header"><span class="score-title">Security</span><span class="score-num">4/10</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:40%"></div></div>
+              <p class="score-note">Strong RLS &amp; <code>app_metadata</code> design in SQL, but zero runtime auth/RBAC implemented yet.</p>
+            </div>
+            <div class="score-card">
+              <div class="score-header"><span class="score-title">Performance</span><span class="score-num">N/A (5/10)</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:50%"></div></div>
+              <p class="score-note">Good HNSW/GIN index design; runtime performance unmeasurable without endpoints.</p>
+            </div>
+            <div class="score-card">
+              <div class="score-header"><span class="score-title">Scalability</span><span class="score-num">6/10</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:60%"></div></div>
+              <p class="score-note">Stateless API + Supabase Postgres scales well; local SQLite file mount requires care on multi-replica hosts.</p>
+            </div>
+            <div class="score-card">
+              <div class="score-header"><span class="score-title">AI Integration</span><span class="score-num">1/10</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:10%"></div></div>
+              <p class="score-note">SDKs installed and embedding config present, but zero AI code implemented.</p>
+            </div>
+            <div class="score-card">
+              <div class="score-header"><span class="score-title">Maintainability</span><span class="score-num">7/10</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:70%"></div></div>
+              <p class="score-note">Clear <code>AGENTS.md</code> rules, modular DB models, strict TS &amp; ruff, 7-day dep quarantine.</p>
+            </div>
+            <div class="score-card">
+              <div class="score-header"><span class="score-title">Production Readiness</span><span class="score-num">1/10</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:10%"></div></div>
+              <p class="score-note">Not deployable as a product yet; core features, auth, and CI/CD are missing.</p>
+            </div>
+          </div>
+
+          <h3>Conclusion</h3>
+          <ul>
+            <li><strong>Technically Strong:</strong> Well-structured SQLAlchemy models, Postgres migration with <code>pgvector</code> HNSW + generated <code>tsvector</code> GIN + RLS policies, centralized <code>pydantic-settings</code> config, and disciplined engineering guidelines (<code>AGENTS.md</code>).</li>
+            <li><strong>Unnecessarily Complicated:</strong> Installing all 63 shadcn/ui components upfront (with both Radix and Base UI) and full <code>pydantic-ai</code> meta-package before building the first vertical slice.</li>
+            <li><strong>Suitable for Real-World Deployment?</strong> <strong>Not yet.</strong> It is currently an architectural foundation and scaffold awaiting feature implementation.</li>
+          </ul>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  </script>
+  <script>
+    (function () {
+      const sections = Array.from(document.querySelectorAll('details.section'));
+      const expandAllBtn = document.getElementById('expandAllBtn');
+      const collapseAllBtn = document.getElementById('collapseAllBtn');
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const sidebar = document.getElementById('sidebar');
+      const tocLinks = Array.from(document.querySelectorAll('#tocList a'));
+
+      expandAllBtn.addEventListener('click', () => {
+        sections.forEach((s) => { s.open = true; });
+      });
+
+      collapseAllBtn.addEventListener('click', () => {
+        sections.forEach((s) => { s.open = false; });
+      });
+
+      mobileMenuBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+      });
+
+      tocLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          const target = document.querySelector(link.getAttribute('href'));
+          if (target && target.tagName === 'DETAILS') {
+            target.open = true;
+          }
+          sidebar.classList.remove('open');
+          tocLinks.forEach((l) => l.classList.remove('active'));
+          link.classList.add('active');
+        });
+      });
+
+      function wireTableFilter(tableId, inputId, selectId, attrName, countId) {
+        const table = document.getElementById(tableId);
+        const input = document.getElementById(inputId);
+        const select = selectId ? document.getElementById(selectId) : null;
+        const countEl = document.getElementById(countId);
+        if (!table || !input) return;
+
+        const rows = Array.from(table.querySelectorAll('tbody tr'));
+        const update = () => {
+          const q = input.value.trim().toLowerCase();
+          const cat = select ? select.value : 'all';
+          let visible = 0;
+          rows.forEach((row) => {
+            const text = row.textContent.toLowerCase();
+            const rowCat = attrName ? row.getAttribute(attrName) : 'all';
+            const matchText = !q || text.includes(q);
+            const matchCat = cat === 'all' || rowCat === cat;
+            const show = matchText && matchCat;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+          });
+          if (countEl) {
+            countEl.textContent = `${visible} of ${rows.length} shown`;
+          }
+        };
+
+        input.addEventListener('input', update);
+        if (select) select.addEventListener('change', update);
+        update();
+      }
+
+      wireTableFilter('techTable', 'techSearch', 'techCatFilter', 'data-cat', 'techCount');
+      wireTableFilter('apiTable', 'apiSearch', null, null, 'apiCount');
+      wireTableFilter('depTable', 'depSearch', 'depScopeFilter', 'data-scope', 'depCount');
+    })();
+  </script>
+</body>
+</html>

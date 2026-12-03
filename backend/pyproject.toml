@@ -4,9 +4,11 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "alembic==1.20.1",
+    "docling==2.153.0",
+    "docling-core==2.108.0",
     "fastapi==0.165.0",
+    "google-genai==2.34.0",
     "httpx==0.28.1",
-    "openai==3.59.0",
     "pgvector==0.5.1",
     "psycopg[binary]==3.3.9",
     "pydantic==2.14.4",
@@ -15,6 +17,7 @@ dependencies = [
     "sqlalchemy[asyncio]==2.1.9",
     "structlog==26.1.0",
     "supabase==2.34.1",
+    "tiktoken==0.14.0",
     "uvicorn==0.54.0",
 ]
 

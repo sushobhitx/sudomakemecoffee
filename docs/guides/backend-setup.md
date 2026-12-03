@@ -7,7 +7,7 @@ This project uses a separate Python + FastAPI backend because the server is resp
 ```bash
 cd backend
 uv sync
-uv add fastapi uvicorn pydantic pydantic-settings httpx structlog openai supabase pydantic-ai sqlalchemy alembic "psycopg[binary]" pgvector
+uv add fastapi uvicorn pydantic pydantic-settings httpx structlog google-genai docling docling-core tiktoken supabase pydantic-ai sqlalchemy alembic "psycopg[binary]" pgvector
 uv add --dev pytest ruff
 ```
 
@@ -59,6 +59,8 @@ and review the migration before running it.
 
 ```bash
 cd backend
+cp .env.example .env
+# Fill in the required Gemini, Supabase, and database settings in .env.
 uv sync
 uv run uvicorn app.main:app --reload
 ```

@@ -1,0 +1,359 @@
+{
+  "dataset_repo": "https://github.com/Application-Club-MNNIT/mwi_dataset.git",
+  "commit_hash": "3cfed5eebc228d1e5873160a139c9e3eee271046",
+  "total_files": 44,
+  "files": [
+    {
+      "path": "README.md",
+      "category": "root",
+      "format": "md",
+      "size_bytes": 2541,
+      "sha256": "d393ea7073dcebb617ad19de15971fee010cdd7055583acad61fbcab9e963d37",
+      "status": "discovered"
+    },
+    {
+      "path": "database/mwi_enterprise.db",
+      "category": "database",
+      "format": "db",
+      "size_bytes": 409600,
+      "sha256": "758ad230b711a726574754c3130b66513473bbc33cd43f1d437e4557e08cfe51",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Cloud_Configuration_Standard.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 179404,
+      "sha256": "7de44b2c6af0b6e4b177ed2b6ba62e8ec4f5cac4a449b505e4eac9d8146b800f",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Community_Guidelines_and_Transparency_Report.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 134489,
+      "sha256": "0475bea849304e7d902d83348e27e3e6666e8d9ca6b41c27d59a675cf198c781",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Copyright_and_DMCA_Compliance_SOP.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 163867,
+      "sha256": "f3f271b44b97615d1eda600f261d62a25fda7485c5f68a41c4e8e7bc92c33895",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Creator_Onboarding_Checklist.docx",
+      "category": "documents",
+      "format": "docx",
+      "size_bytes": 41776,
+      "sha256": "b4737d77bb45ccedc738c5f77c0f904d9ff0572a83743c9c782405f855b84e73",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Data_Breach_Response_Playbook.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 163908,
+      "sha256": "ff4592f56245facae0ef72685e9be6f5cb4759bb4861207aae295e27727772f8",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Data_Retention_and_Audit_Logging_Policy.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 176919,
+      "sha256": "38b894c6cfeb864b01b4e96fd1759f6c453f8ff3c9aa043a6fd5373e4c21ff5e",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Diwali_Festive_Promo_Campaign_Brief.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 183783,
+      "sha256": "7450a2cfda27aaa8c48bdfc233ea43d0ae558e8e51adf8458c4d4d640cb9c734",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Employee_Handbook_2026.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 125296,
+      "sha256": "144d25a24f75aa4067580792512765792d77f25cfa6992ac91e81d7470f5b310",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Incident_Postmortem_2026_008_CDN.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 156966,
+      "sha256": "f8b6e6b2abc2f9ce1df87846ed63969ea811cf943fb9790cc5bc2ff503135c0a",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Incident_Postmortem_2026_012_Chat.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 157447,
+      "sha256": "c75b18c5dd2e902dda0e66c6d2b689122e147ab2df9d00d5a80660f9c2329371",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Information_Security_Onboarding_Guide.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 213079,
+      "sha256": "07f206efacad5f45f1cb11e93ce4ca5fbd6347ea9edba24fd85049692a533c95",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/MWI_Creator_Monetization_Policy_v4.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 171440,
+      "sha256": "f76480c3631a89efba905f6f68dce9ee6e9ab5d05f2788c713becfaf72e10f07",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/MWI_RTMP_Ingest_Architecture_v2.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 176303,
+      "sha256": "e7c40f35f756b871ba0b9294cc5f4fabd895beac47f13e1475ee70a30c565f4f",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Moderation_Team_Shift_Schedule_Nov2026.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 265865,
+      "sha256": "51940d6160df7cfb1797b63e1e58d19e412b35e95ef543f1e70c23c5f79d79fb",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/PR_Crisis_Communication_Template.docx",
+      "category": "documents",
+      "format": "docx",
+      "size_bytes": 41180,
+      "sha256": "646481dfc295184df0c37387cf94350cac483f22e535f056297d6dbde0bbcd66",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Partner_Contract_Guidelines.docx",
+      "category": "documents",
+      "format": "docx",
+      "size_bytes": 42156,
+      "sha256": "8ab68b4c6ced85572c6d718b5a9fdcb1fce5e132e6dea9f664a5e0923ad3cc44",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Payment_Gateway_Integration_Spec.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 205369,
+      "sha256": "2c9f924cf1cae6cc0e063e39c406146dbe448cd5625bf0858e49fb412560e3be",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Q1_2026_Town_Hall_Minutes.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 162610,
+      "sha256": "c3a638b1c96526c7cada27a9aefc9feb76036c5eb184ba6d50da7f1027f92817",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Q2_2026_Town_Hall_Minutes.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 152296,
+      "sha256": "86adea84fd797a2f93ac0835f9426d165a5602a186fdeb39f605f6077afa9dac",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Q3_2026_Financial_Summary.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 185365,
+      "sha256": "6b64e991763709ab5af4f2b98710b9565aad66205302e59ec99643ff43b2fb96",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Talent_Agency_Partnership_Agreement_Template.docx",
+      "category": "documents",
+      "format": "docx",
+      "size_bytes": 41578,
+      "sha256": "d2291f24abae09bb121ac4ba6a450bbc9662e4d84008a0780a668c07732541fa",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Trust_and_Safety_Anti_Fraud_Policy.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 157168,
+      "sha256": "6c582f690056b24b3d5000e15651bbffd1a6bcf8020e995c724f3bf577f7a93b",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Vendor_SLA_Cloud_Hosting.docx",
+      "category": "documents",
+      "format": "docx",
+      "size_bytes": 41148,
+      "sha256": "f9e81598fcb9ac0f1de830095db331eb3364fa4e8b60141670c96254427cfcdd",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/Virtual_Currency_Economy_Design.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 199332,
+      "sha256": "7cde97997ba3af974186553794b4744f684c3cab1bc8b727eb0cfad4f07069e2",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/WebRTC_Low_Latency_SDK_Overview.pdf",
+      "category": "documents",
+      "format": "pdf",
+      "size_bytes": 139410,
+      "sha256": "725d53147d74e4bbd3d07c407343dc5b019a80748e5418348b43cd29453ab906",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/changelog_transcoder_v4.txt",
+      "category": "documents",
+      "format": "txt",
+      "size_bytes": 7538,
+      "sha256": "766d303d8e227de33dc508db3ed12970c6d9bde030bdaa0228e2104113edffc7",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/internal_glossary_and_acronyms.md",
+      "category": "documents",
+      "format": "md",
+      "size_bytes": 7927,
+      "sha256": "221fdc3d56af3011df990a6c479346e4589cd4a2b32f15a1305e9f52e97b4976",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/release_checklist_q4_2026.md",
+      "category": "documents",
+      "format": "md",
+      "size_bytes": 6178,
+      "sha256": "f655c7a8fec65c3c528ec6c6e934a93eee764cfcc61a27307bf9c057dbe8a494",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/sre_oncall_runbook.md",
+      "category": "documents",
+      "format": "md",
+      "size_bytes": 6370,
+      "sha256": "0c8299204868dbbc3c3e922b9f682a58902dfd1e78cdb07e4db74810406e4764",
+      "status": "discovered"
+    },
+    {
+      "path": "documents/support_escalation_contacts.txt",
+      "category": "documents",
+      "format": "txt",
+      "size_bytes": 10743,
+      "sha256": "47033fa06ad65953435d3cf50e0643da508f3f6ac63a8c8bfff76b46a3da5c48",
+      "status": "discovered"
+    },
+    {
+      "path": "emails/attachments/dmca_notice_apex_audio_vortex.txt",
+      "category": "emails",
+      "format": "txt",
+      "size_bytes": 1703,
+      "sha256": "2eacf274d2a4f0963705b635cfb1d80dc28f192ccf76e4306855f2871ac12b6d",
+      "status": "discovered"
+    },
+    {
+      "path": "emails/attachments/hdfc_fraud_alert_nov17.txt",
+      "category": "emails",
+      "format": "txt",
+      "size_bytes": 2308,
+      "sha256": "15bbda992861b4ef1f8d0550219ee37a71d39b95f038d4fccf7869500f6d5121",
+      "status": "discovered"
+    },
+    {
+      "path": "emails/emails.json",
+      "category": "emails",
+      "format": "json",
+      "size_bytes": 235640,
+      "sha256": "1759322cbdff32c4d7145002b453feac13352a3c6731cdfa443347d997e59356",
+      "status": "discovered"
+    },
+    {
+      "path": "logs/auth_access.log",
+      "category": "logs",
+      "format": "log",
+      "size_bytes": 516192,
+      "sha256": "fc190acac1db1ac3eb26b320d51a42f1957477cb8757feec689b9f49efa957a7",
+      "status": "discovered"
+    },
+    {
+      "path": "logs/cloud_acl_audit.json",
+      "category": "logs",
+      "format": "json",
+      "size_bytes": 2128637,
+      "sha256": "fbf9fe4791b600f7a5d0f6d9b0b0f7b1feff29e6de98d7ca33e592c5e517fe19",
+      "status": "discovered"
+    },
+    {
+      "path": "logs/gifting_events.csv",
+      "category": "logs",
+      "format": "csv",
+      "size_bytes": 901735,
+      "sha256": "9a6a3058b3e2bd842d1633d0678952ec2c7592c4cd4071439d2d74ee7ef5c62c",
+      "status": "discovered"
+    },
+    {
+      "path": "logs/moderation_audit.log",
+      "category": "logs",
+      "format": "log",
+      "size_bytes": 688380,
+      "sha256": "1b995712b58c2dda062ef588ea287e5d82a4d83c7f351dca850e6eb8fb879732",
+      "status": "discovered"
+    },
+    {
+      "path": "logs/payment_gateway.csv",
+      "category": "logs",
+      "format": "csv",
+      "size_bytes": 755861,
+      "sha256": "3244f2bff547fd53d051de4bb0a0eb43cc1c5b41b737bca5393ff377898c5433",
+      "status": "discovered"
+    },
+    {
+      "path": "logs/rtmp_ingest.log",
+      "category": "logs",
+      "format": "log",
+      "size_bytes": 1275931,
+      "sha256": "1a0ab9e315ef28966fd3ad5321294b923e1be4490b418d5c16822edfd75544d8",
+      "status": "discovered"
+    },
+    {
+      "path": "slack/channels.json",
+      "category": "slack",
+      "format": "json",
+      "size_bytes": 6610,
+      "sha256": "846eff479b1e22abb818fd80ed5442668c42de4ec2e6256ed6dd1da2f754279b",
+      "status": "discovered"
+    },
+    {
+      "path": "slack/messages.json",
+      "category": "slack",
+      "format": "json",
+      "size_bytes": 239172,
+      "sha256": "86ce0d4a5fbc72c8266e8f5cdc7948ef55e90546c7dac92d8ef28f377b49917a",
+      "status": "discovered"
+    },
+    {
+      "path": "slack/users.json",
+      "category": "slack",
+      "format": "json",
+      "size_bytes": 15060,
+      "sha256": "38c1ced2f500e833828f4f5b7c9075f509d00e4d876ac15a35b45953f1e93aaa",
+      "status": "discovered"
+    }
+  ]
+}
